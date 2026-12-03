@@ -115,6 +115,9 @@ def point(
 
     at_calibration = _same_cell(model["grid_cell"])
     in_domain = at_calibration or any(_same_cell(c) for c in model["domain_cells"])
+    # Season guard: the offsets were learned from summer (JJA) data only; other
+    # months have a different land-sea contrast and were never tested.
+    in_season = used_time.month in model["season_months"]
 
     result = {
         "query": {"lat": lat, "lon": lon, "time": ts.isoformat()},
@@ -124,7 +127,14 @@ def point(
         "data_tier": tier,
         "source": "ARCO-ERA5 0.25 deg (raw reanalysis — sea-smeared over Bahrain)",
     }
-    if in_domain:
+    if in_domain and not in_season:
+        result["corrected_C"] = None
+        result["correction"] = {
+            "applied_offset_C": None,
+            "scope": (f"correction trained on {model['season']} only — not valid "
+                      f"in month {used_time.month}; raw value only."),
+        }
+    elif in_domain:
         offset = model["hour_offsets_C"][str(used_time.hour)]
         result["corrected_C"] = round(raw_c - offset, 2)
         result["correction"] = {

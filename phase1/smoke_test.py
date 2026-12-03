@@ -39,6 +39,12 @@ def main() -> None:
             assert m["correction"]["uncertainty_rmse_C"] is None, \
                 "no measured error off the calibration cell; must not claim one"
 
+        # Season guard: summer-trained offsets must not be applied in January.
+        w = c.get("/point", params={**HOT, "time": "2023-01-15T10:00:00Z"}).json()
+        print("OBBI in January:", w)
+        assert w["corrected_C"] is None, "no correction outside JJA"
+        assert w["raw_C"] is not None, "raw still served out of season"
+
         d = c.get("/point", params=DOHA).json()
         assert d["corrected_C"] is None, "Doha is outside the Bahrain domain"
 
@@ -57,7 +63,7 @@ def main() -> None:
             assert "availability" in hole.json()["detail"], "404 should say what exists"
 
     print("\nOK — calibrated at OBBI, transferred across Bahrain, abstains elsewhere, "
-          "validates input, "
+          "summer only, validates input, "
           "refuses times with no data.")
 
 

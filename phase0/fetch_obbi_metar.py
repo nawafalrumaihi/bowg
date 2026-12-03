@@ -10,6 +10,8 @@ Used as a library by phase1/train_correction.py; runnable standalone to cache ob
 """
 
 import io
+import sys
+import time
 import pathlib
 import requests
 import pandas as pd
@@ -34,7 +36,13 @@ def fetch_obbi(start_date: str, end_date: str) -> pd.Series:
         "tz": "Etc/UTC", "format": "onlycomma",
         "latlon": "no", "missing": "M", "trace": "T", "direct": "no",
     }
-    r = requests.get(MESONET_URL, params=params, timeout=120)
+    # Mesonet rate-limits back-to-back requests (HTTP 429, seen 2026-12-03):
+    # wait and retry rather than fail a multi-year fetch halfway.
+    for attempt in range(5):
+        r = requests.get(MESONET_URL, params=params, timeout=120)
+        if r.status_code != 429:
+            break
+        time.sleep(10 * (attempt + 1))
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text), na_values=["M", "T"])
     df["valid"] = pd.to_datetime(df["valid"], utc=True)
@@ -56,19 +64,32 @@ def to_hourly(obs: pd.Series, tolerance_min: int = 30) -> pd.Series:
     return snapped.dropna()
 
 
+CACHE = pathlib.Path("phase1/cache")
+
+
+def cache_path(year: int) -> pathlib.Path:
+    return CACHE / f"obbi_jja_{year}.csv"
+
+
 def main() -> None:
-    out = pathlib.Path("phase1/cache/obbi_jja_2022_2023.csv")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    frames = []
-    for yr in (2022, 2023):
+    """Cache OBBI hourly obs, one CSV per JJA summer (resumable).
+
+    Run:  .venv/bin/python phase0/fetch_obbi_metar.py [FIRST_YEAR LAST_YEAR]
+          (default 2016 2025)
+    """
+    first, last = (int(a) for a in sys.argv[1:3]) if len(sys.argv) == 3 else (2016, 2025)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for yr in range(first, last + 1):
+        out = cache_path(yr)
+        if out.exists():
+            print(f"OBBI JJA {yr}: cached, skip")
+            continue
         raw = fetch_obbi(f"{yr}-06-01", f"{yr}-09-01")
         hourly = to_hourly(raw)
-        print(f"OBBI JJA {yr}: {len(raw)} raw obs -> {len(hourly)} hourly; "
-              f"peak {hourly.max():.1f}C")
-        frames.append(hourly)
-    series = pd.concat(frames)
-    series.to_csv(out)
-    print(f"cached -> {out} ({len(series)} hourly obs)")
+        hourly.to_csv(out)
+        print(f"OBBI JJA {yr}: {len(raw)} raw obs -> {len(hourly)} hourly "
+              f"(of 2208); peak {hourly.max():.1f}C -> {out}")
+        time.sleep(2)  # be polite to Mesonet between years
 
 
 if __name__ == "__main__":

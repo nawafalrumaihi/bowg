@@ -133,6 +133,15 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python phase1/_pull_training_era5.py && .venv/bin/python phase0/fetch_obbi_metar.py && .venv/bin/python phase1/train_correction.py`
 - **Caveats:** two summers only. OBBI sits ~1 km past the cell edge (50.63 vs 50.625), so "its own cell" is a near-tie with 26.25/50.50.
 
+## E15 — Ten summers, leave-one-year-out            (2026-12-03)
+- **Question:** with 10 summers instead of 2, what is the honest error of the hour-of-day correction at OBBI's cell, how much does it vary by year, and does more data shrink the hot-tail under-correction?
+- **Prediction (recorded before the result):** hot tail does *not* shrink — more years of the same mean-bias method can't fix a structural flaw. Maintainer: no separate guess.
+- **Method:** `phase1/_pull_training_era5.py` + `phase0/fetch_obbi_metar.py` (per-summer caches, JJA 2016–2025) + `phase1/train_correction.py`. 22,070 paired hours. Leave-one-year-out: train on 9 summers, test on the 10th, ×10. Hot tail = test hours with OBBI ≥ its 95th percentile. Shipped model trained on all 10.
+- **Result:** hour-of-day RMSE **1.35 °C mean, range 1.24–1.56** (raw 3.19, flat 2.23). Hot-tail bias **−2.25 °C mean, −1.6 to −2.9, negative every year**. Offsets stable (−5.14 .. −0.11 vs −5.25 .. −0.29 from 2 summers). 2023 test with 9 training summers: 1.24 vs 1.25 with 1 — more training data did not lower the error.
+- **Verdict:** the 1.25 °C headline (E13) was a good year, not the typical one; the honest figure is ~1.35 °C, ±0.15 by year. More data buys *stable offsets*, not lower error — the residual is day-to-day weather a climatology can't see (E09 again). Hot-tail prediction confirmed: a consistent ~2 °C cool miss on the hottest hours, every year → needs a different method (quantile mapping, or features of the hot day), not more of the same.
+- **Reproduce:** `.venv/bin/python phase1/_pull_training_era5.py && .venv/bin/python phase0/fetch_obbi_metar.py && .venv/bin/python phase1/train_correction.py`
+- **Caveats:** JJA only (API now refuses to correct other months). 2016 OBBI reports hourly, later years half-hourly; snapped to hourly either way.
+
 ## Planned (not yet run)
 
 **E14 — Regional transfer test (leave-one-station-out).** Question: how much error does a correction pick up when moved to a place it wasn't trained on? Archived METAR near Bahrain (Iowa Mesonet, checked 2026-12-03), with ERA5 land fraction of each station's cell: OBBI 11%, OEDR Dhahran 50%, OTBD/OTHH Doha 57%, OEJB Jubail 79%, OEDF Dammam / OEAH Al-Ahsa / QIR Al Udeid 100%. Not Bahrain ground truth — but the only way to put a measured error on the "transferred" Bahrain cells, and a land-fraction gradient to learn from. Caveat: Saudi/Qatari cells are far more land than Bahrain's; Dhahran and Doha are the closest analogues.

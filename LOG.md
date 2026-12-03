@@ -13,7 +13,10 @@ Chronological session log. Newest at top. Append-only.
 - Found 7 archived METAR stations within ~150 km (Dhahran, Doha ×2, Jubail, Dammam, Al-Ahsa, Al Udeid) → planned E14, regional leave-one-station-out.
 - **Working mode change:** maintainer wants to learn hands-on — predictions are recorded before results.
 
-**Next (maintainer chose):** more years at OBBI first (multi-year retrain; addresses the hot tail and the two-summer limit), then E14 regional stations.
+- **E15, ten summers (JJA 2016–2025), leave-one-year-out:** RMSE **1.35 °C** mean (1.24–1.56 by year) — the 1.25 from E13 was a good year. Hot tail **−2.25 °C**, negative every year: more data doesn't fix it (prediction confirmed). Shipped model now trained on all 10 summers; caches are per-summer and resumable; Mesonet fetch retries on 429.
+- **Summer guard (2026-09-27 item 2a):** API corrects only in Jun–Aug (`season_months` in the model JSON); other months return raw with a note. Smoke test checks January at OBBI.
+
+**Next:** (1) the hot tail — a method change (quantile mapping or hot-day features), not more data; (2) E14 regional stations to put a number on transfer error; (3) still pending from 2026-09-27: benchmark vs Open-Meteo, Zenodo-before-VPS.
 
 ---
 

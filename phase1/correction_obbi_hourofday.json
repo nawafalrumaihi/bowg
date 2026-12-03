@@ -34,44 +34,124 @@
     }
   ],
   "calibrated_against": "OBBI / Bahrain International Airport (Muharraq), Iowa Mesonet",
-  "trained_on": "JJA 2022",
-  "validated_on": "JJA 2023",
-  "n_train": 2208,
-  "n_test": 2208,
-  "flat_offset_C": -2.363,
+  "season": "JJA (June-August) only",
+  "season_months": [
+    6,
+    7,
+    8
+  ],
+  "trained_on": "JJA 2016-2025 (10 summers)",
+  "validated_on": "leave-one-year-out (train on the other summers, test on each)",
+  "n_hours": 22070,
   "hour_offsets_C": {
-    "0": -0.563,
-    "1": -0.565,
-    "2": -0.292,
-    "3": -0.824,
-    "4": -2.033,
-    "5": -2.917,
-    "6": -3.84,
-    "7": -4.484,
-    "8": -4.841,
-    "9": -5.139,
-    "10": -5.245,
-    "11": -4.736,
-    "12": -4.195,
-    "13": -3.703,
-    "14": -3.048,
-    "15": -2.228,
-    "16": -1.426,
-    "17": -1.22,
-    "18": -1.052,
-    "19": -1.023,
-    "20": -1.025,
-    "21": -0.969,
-    "22": -0.744,
-    "23": -0.611
+    "0": -0.421,
+    "1": -0.296,
+    "2": -0.113,
+    "3": -0.564,
+    "4": -1.714,
+    "5": -2.767,
+    "6": -3.703,
+    "7": -4.425,
+    "8": -4.836,
+    "9": -5.138,
+    "10": -5.125,
+    "11": -4.924,
+    "12": -4.444,
+    "13": -3.879,
+    "14": -3.132,
+    "15": -2.259,
+    "16": -1.446,
+    "17": -1.083,
+    "18": -0.931,
+    "19": -0.874,
+    "20": -0.84,
+    "21": -0.797,
+    "22": -0.682,
+    "23": -0.606
   },
   "validation": {
-    "rmse_raw_C": 3.175,
-    "rmse_flat_C": 2.119,
-    "rmse_hourofday_C": 1.248,
-    "mae_raw_C": 2.462,
-    "mae_hourofday_C": 0.944
+    "rmse_raw_C": 3.192,
+    "rmse_flat_C": 2.229,
+    "rmse_hourofday_C": 1.349,
+    "mae_hourofday_C": 1.019,
+    "hot_tail_bias_C": -2.251,
+    "rmse_hourofday_range_C": [
+      1.236,
+      1.558
+    ]
   },
-  "uncertainty_rmse_C": 1.248,
-  "honesty_note": "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air temperature using a climatological hour-of-day offset learned at OBBI. Validated temporally AT OBBI's cell only; the residual RMSE is the stated uncertainty there. Applied to the other Bahrain cells as an unvalidated transfer: likely better than raw, but less certain inland and with no measured error (E09)."
+  "validation_per_year": {
+    "2016": {
+      "rmse_raw_C": 3.004,
+      "rmse_flat_C": 2.209,
+      "rmse_hourofday_C": 1.264,
+      "mae_hourofday_C": 0.986,
+      "hot_tail_bias_C": -1.589
+    },
+    "2017": {
+      "rmse_raw_C": 3.591,
+      "rmse_flat_C": 2.418,
+      "rmse_hourofday_C": 1.558,
+      "mae_hourofday_C": 1.15,
+      "hot_tail_bias_C": -2.943
+    },
+    "2018": {
+      "rmse_raw_C": 3.243,
+      "rmse_flat_C": 2.231,
+      "rmse_hourofday_C": 1.28,
+      "mae_hourofday_C": 0.954,
+      "hot_tail_bias_C": -2.473
+    },
+    "2019": {
+      "rmse_raw_C": 3.177,
+      "rmse_flat_C": 2.181,
+      "rmse_hourofday_C": 1.298,
+      "mae_hourofday_C": 0.988,
+      "hot_tail_bias_C": -2.59
+    },
+    "2020": {
+      "rmse_raw_C": 3.199,
+      "rmse_flat_C": 2.322,
+      "rmse_hourofday_C": 1.331,
+      "mae_hourofday_C": 0.993,
+      "hot_tail_bias_C": -2.435
+    },
+    "2021": {
+      "rmse_raw_C": 2.958,
+      "rmse_flat_C": 2.207,
+      "rmse_hourofday_C": 1.236,
+      "mae_hourofday_C": 0.973,
+      "hot_tail_bias_C": -1.565
+    },
+    "2022": {
+      "rmse_raw_C": 3.241,
+      "rmse_flat_C": 2.22,
+      "rmse_hourofday_C": 1.444,
+      "mae_hourofday_C": 1.064,
+      "hot_tail_bias_C": -2.143
+    },
+    "2023": {
+      "rmse_raw_C": 3.175,
+      "rmse_flat_C": 2.121,
+      "rmse_hourofday_C": 1.241,
+      "mae_hourofday_C": 0.931,
+      "hot_tail_bias_C": -2.114
+    },
+    "2024": {
+      "rmse_raw_C": 3.153,
+      "rmse_flat_C": 2.15,
+      "rmse_hourofday_C": 1.378,
+      "mae_hourofday_C": 1.034,
+      "hot_tail_bias_C": -2.22
+    },
+    "2025": {
+      "rmse_raw_C": 3.182,
+      "rmse_flat_C": 2.229,
+      "rmse_hourofday_C": 1.463,
+      "mae_hourofday_C": 1.118,
+      "hot_tail_bias_C": -2.441
+    }
+  },
+  "uncertainty_rmse_C": 1.349,
+  "honesty_note": "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air temperature using a climatological hour-of-day offset learned at OBBI from summer (JJA) data only. Validated temporally AT OBBI's cell only; the mean leave-one-year-out RMSE is the stated uncertainty there. A mean-bias correction under-corrects the hottest hours (see hot_tail_bias_C). Applied to the other Bahrain cells as an unvalidated transfer: likely better than raw, but less certain inland and with no measured error (E09)."
 }
