@@ -20,9 +20,17 @@ import pandas as pd
 import xarray as xr
 
 CACHE = pathlib.Path("phase1/cache")
-ERA5_NC = CACHE / "era5_obbi_cell_jja_2022_2023.nc"
+ERA5_NC = CACHE / "era5_cell_26.25N_50.75E_jja_2022_2023.nc"
 OBBI_CSV = CACHE / "obbi_jja_2022_2023.csv"
 OUT = pathlib.Path("phase1/correction_obbi_hourofday.json")
+
+# Bahrain domain: every ERA5 0.25 deg cell that Bahrain land snaps to (nearest
+# cell). Checked 2026-12-03 against OBBI, Hidd, Manama, Riffa, Isa Town, Budaiya,
+# Zallaq, Awali, the southern tip and Hawar. The correction is CALIBRATED only at
+# OBBI's cell; at the other cells it is TRANSFERRED unvalidated (no inland ground
+# truth exists yet -- E09/E10), so the API states no RMSE for them.
+DOMAIN_CELLS = [{"lat": la, "lon": lo}
+                for la in (25.75, 26.0, 26.25) for lo in (50.5, 50.75)]
 
 
 def _rmse(a: np.ndarray, b: np.ndarray) -> float:
@@ -65,6 +73,7 @@ def main() -> None:
         "units": "C",
         "convention": "corrected = era5_raw - offset[hour_utc]  (offset = mean(era5 - obbi))",
         "grid_cell": {"lat": float(era5["latitude"]), "lon": float(era5["longitude"])},
+        "domain_cells": DOMAIN_CELLS,
         "calibrated_against": "OBBI / Bahrain International Airport (Muharraq), Iowa Mesonet",
         "trained_on": "JJA 2022", "validated_on": "JJA 2023",
         "n_train": int(len(train)), "n_test": int(len(test)),
@@ -75,8 +84,10 @@ def main() -> None:
         "honesty_note": (
             "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air "
             "temperature using a climatological hour-of-day offset learned at OBBI. "
-            "Validated temporally AT OBBI only; the residual RMSE is the stated "
-            "uncertainty. Does not transfer to the ungauged island interior (E09)."
+            "Validated temporally AT OBBI's cell only; the residual RMSE is the "
+            "stated uncertainty there. Applied to the other Bahrain cells as an "
+            "unvalidated transfer: likely better than raw, but less certain inland "
+            "and with no measured error (E09)."
         ),
     }
     OUT.write_text(json.dumps(model, indent=2))

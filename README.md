@@ -2,10 +2,10 @@
 
 An open, **reality-corrected** weather-data platform for Bahrain and the Gulf: the most accurate picture you can get from global sources, because the global numbers are corrected against local ground truth before they're served. API-first and citable underneath (forkable by other Gulf states, citable by scientists), with a public Bahraini-facing layer on top. See [`BOWG-Vision.md`](BOWG-Vision.md) for the repositioning.
 
-**Status:** Phase 1 MVP working — reality-corrected `/point` API serves raw + corrected ERA5 from ARCO, with the hour-of-day OBBI correction (test RMSE 3.60 → 1.44 °C, out-of-sample) and honest scope. ✓ 2026-06-23
+**Status:** Phase 1 MVP working — reality-corrected `/point` API serves raw + corrected ERA5 from ARCO, with the hour-of-day OBBI correction (test RMSE 3.18 → 1.25 °C at OBBI's cell, out-of-sample; transferred unvalidated to the other 5 Bahrain cells) and honest scope. ✓ 2026-06-23
 **Phase:** 2 (next) — durability + go public: cron/freshness, second variable, cheap VPS, open API docs.
 
-**Run it:** `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then `.venv/bin/uvicorn phase1.api:app` → `GET /point?lat=26.0&lon=50.5&time=2023-07-19T13:00:00Z`. (First train the model: see [`ROADMAP.md`](ROADMAP.md) Phase 1.)
+**Run it:** `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then `.venv/bin/uvicorn phase1.api:app` → `GET /point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z`. (First train the model: see [`ROADMAP.md`](ROADMAP.md) Phase 1.)
 
 ## Why this exists
 

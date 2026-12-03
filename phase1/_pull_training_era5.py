@@ -13,8 +13,11 @@ import pathlib
 import xarray as xr
 
 ARCO_URL = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
-LAT, LON = 26.0, 50.5  # the verified Bahrain ERA5 0.25 deg cell (sea-dominated)
-OUT = pathlib.Path("phase1/cache/era5_obbi_cell_jja_2022_2023.nc")
+# OBBI's OWN cell. OBBI (26.27N, 50.63E) snaps to 26.25/50.75 -- it sits just past
+# the 50.625 cell edge. Until 2026-12-03 this was 26.0/50.5, a cell that does not
+# contain the station (the domain bug; see DECISIONS 2026-12-03).
+LAT, LON = 26.25, 50.75
+OUT = pathlib.Path("phase1/cache/era5_cell_26.25N_50.75E_jja_2022_2023.nc")
 
 
 def main() -> None:

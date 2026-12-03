@@ -124,7 +124,18 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python phase0/survey_bahrain_opendata.py && .venv/bin/python phase0/survey_bahrain_weather_detail.py`
 - **Leads opened:** (1) the 5–7 SCE air-quality stations are real located points and AQ monitors usually log met internally → a targeted SCE request could unlock spatial temperature; (2) check Iowa Mesonet for additional BH METAR stations (E10b); (3) raises priority of satellite thermal (E11). National monthly temp series = useful aggregate cross-check. *(Caveat: survey script's "SPATIAL" heuristic false-fired on the Arabic month field `shhr`.)*
 
+## E13 — Retrain on OBBI's own cell (domain-bug fix)            (2026-12-03)
+- **Question:** the Phase 1 model was trained on cell 26.00/50.50, but OBBI snaps to 26.25/50.75. Does retraining on the station's own cell change the correction?
+- **Prediction (maintainer, recorded before the result):** bigger afternoon correction, same error. Falsifiers: peak offset ≤ old 6.3 °C; RMSE moves > 0.2 °C from 1.44.
+- **Method:** `phase1/_pull_training_era5.py` (now 26.25/50.75) + `phase1/train_correction.py`. Same split: train JJA 2022, test JJA 2023, 2208 h each. Land fraction from ERA5 `land_sea_mask`: old cell **18%**, new cell **11%**.
+- **Result:** test RMSE raw 3.18 → flat 2.12 → **hour-of-day 1.25 °C** (old cell: 3.60 → 2.52 → 1.44). Peak offset **−5.25 °C** at 10 UTC (old −6.29). Night offsets ~0.5 °C larger (ERA5 cooler at night here).
+- **Verdict:** prediction half wrong — the correction got *smaller*, not bigger, despite less land. Error "same" survived by 0.01 °C on our own threshold (−0.19). The new cell's raw ERA5 is already closer to OBBI, so **land fraction alone does not predict the bias** — a warning for any transfer rule based on land fraction only (S27/S28). Smoke test: OBBI 2023-07-19 13 UTC raw 35.3 → corrected 39.0 vs observed ~44 — the mean-bias hot-tail under-correction, visible on the hottest day.
+- **Reproduce:** `.venv/bin/python phase1/_pull_training_era5.py && .venv/bin/python phase0/fetch_obbi_metar.py && .venv/bin/python phase1/train_correction.py`
+- **Caveats:** two summers only. OBBI sits ~1 km past the cell edge (50.63 vs 50.625), so "its own cell" is a near-tie with 26.25/50.50.
+
 ## Planned (not yet run)
+
+**E14 — Regional transfer test (leave-one-station-out).** Question: how much error does a correction pick up when moved to a place it wasn't trained on? Archived METAR near Bahrain (Iowa Mesonet, checked 2026-12-03), with ERA5 land fraction of each station's cell: OBBI 11%, OEDR Dhahran 50%, OTBD/OTHH Doha 57%, OEJB Jubail 79%, OEDF Dammam / OEAH Al-Ahsa / QIR Al Udeid 100%. Not Bahrain ground truth — but the only way to put a measured error on the "transferred" Bahrain cells, and a land-fraction gradient to learn from. Caveat: Saudi/Qatari cells are far more land than Bahrain's; Dhahran and Doha are the closest analogues.
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
 than OBBI (e.g. Sakhir / other airfields)? Cheap query; each adds a free hourly anchor.

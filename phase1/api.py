@@ -7,7 +7,7 @@ carries both the raw and corrected value plus the honest scope of the correction
 -- the smallest faithful version of the whole BOWG pitch.
 
 Run:  .venv/bin/uvicorn phase1.api:app --reload
-Then: GET /point?lat=26.0&lon=50.5&time=2023-07-19T13:00:00Z
+Then: GET /point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z
 """
 
 import json
@@ -72,9 +72,10 @@ def root() -> dict:
         "service": "BOWG /point — reality-corrected ERA5 for Bahrain",
         "data_source": "ARCO-ERA5 (ECMWF reanalysis, 0.25 deg)",
         "correction": f"{m['model']} calibrated at {m['calibrated_against']}",
+        "domain": "Bahrain (6 ERA5 cells); calibrated at OBBI's cell, transferred to the rest",
         "uncertainty_rmse_C": m["uncertainty_rmse_C"],
         "availability": _availability(),
-        "try": "/point?lat=26.0&lon=50.5&time=2023-07-19T13:00:00Z",
+        "try": "/point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z",
     }
 
 
@@ -106,10 +107,14 @@ def point(
     tier = ("final" if used_time < cov["final_end"] else
             "preliminary (ERA5T) — may be revised when final ERA5 is released")
 
-    # The correction is calibrated at the OBBI cell only; apply it solely there.
-    cal = model["grid_cell"]
-    in_domain = abs(g_lat - cal["lat"]) < GRID_RES / 2 and \
-        abs(((g_lon - cal["lon"] + 180) % 360) - 180) < GRID_RES / 2
+    # Calibrated at OBBI's own cell; transferred (unvalidated) to the rest of the
+    # Bahrain domain; abstains everywhere else.
+    def _same_cell(c: dict) -> bool:
+        return abs(g_lat - c["lat"]) < GRID_RES / 2 and \
+            abs(((g_lon - c["lon"] + 180) % 360) - 180) < GRID_RES / 2
+
+    at_calibration = _same_cell(model["grid_cell"])
+    in_domain = at_calibration or any(_same_cell(c) for c in model["domain_cells"])
 
     result = {
         "query": {"lat": lat, "lon": lon, "time": ts.isoformat()},
@@ -124,14 +129,21 @@ def point(
         result["corrected_C"] = round(raw_c - offset, 2)
         result["correction"] = {
             "applied_offset_C": offset, "hour_utc": used_time.hour,
-            "model": model["model"], "uncertainty_rmse_C": model["uncertainty_rmse_C"],
-            "scope": "validated at OBBI/Muharraq, temporally — trustworthy here",
+            "model": model["model"],
+            "calibrated": at_calibration,
+            "uncertainty_rmse_C": model["uncertainty_rmse_C"] if at_calibration else None,
+            "scope": ("calibrated at OBBI/Muharraq (this cell), validated "
+                      "out-of-sample — uncertainty is the stated RMSE"
+                      if at_calibration else
+                      "calibrated at OBBI, transferred to this Bahrain cell "
+                      "unvalidated — likely better than raw, less certain inland, "
+                      "error not measured"),
         }
     else:
         result["corrected_C"] = None
         result["correction"] = {
             "applied_offset_C": None,
-            "scope": ("outside the OBBI calibration cell — no validated correction "
-                      "for this location yet (see ROADMAP Phase 4)."),
+            "scope": ("outside the Bahrain domain — no correction for this "
+                      "location yet (see ROADMAP Phase 4)."),
         }
     return result

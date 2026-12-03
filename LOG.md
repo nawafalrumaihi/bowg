@@ -4,6 +4,19 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-03 — Domain bug fixed; regional stations found
+
+- **Domain fix (DECISIONS 2026-12-03, E13):** retrained on OBBI's own cell 26.25/50.75 → test RMSE **1.25 °C** (was 1.44). `/point` now corrects all 6 Bahrain cells; only OBBI's cell claims an RMSE, the rest are labelled unvalidated transfer. Smoke test extended (OBBI, Manama, Riffa, Doha, Paris) and green.
+- Maintainer predicted "bigger correction, same error": correction actually got smaller (peak −5.25 vs −6.29) despite the new cell having less land (11% vs 18%) → land fraction alone doesn't predict the bias.
+- Hottest-day check: OBBI 2023-07-19 13 UTC corrected to 39.0 vs observed ~44 — the mean-bias hot-tail problem, concretely.
+- Iowa Mesonet returned 429 on back-to-back requests; a retry worked. Fetch script has no backoff yet.
+- Found 7 archived METAR stations within ~150 km (Dhahran, Doha ×2, Jubail, Dammam, Al-Ahsa, Al Udeid) → planned E14, regional leave-one-station-out.
+- **Working mode change:** maintainer wants to learn hands-on — predictions are recorded before results.
+
+**Next (maintainer chose):** more years at OBBI first (multi-year retrain; addresses the hot tail and the two-summer limit), then E14 regional stations.
+
+---
+
 ## 2026-09-27 — SESSION CLOSE & resume pointer (read this first)
 
 External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisions).

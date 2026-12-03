@@ -16,6 +16,16 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-03 — Bahrain domain: calibrate at OBBI's own cell, transfer across 6 cells
+
+**Context:** Bug found 2026-09-27: the correction was trained on cell 26.00/50.50, but OBBI (26.27/50.63) snaps to 26.25/50.75, and Manama/Riffa to 26.25/50.50. The API applied the correction only at the training cell, so `/point` at the airport, Manama or Riffa returned `corrected_C: null` while claiming "validated at OBBI".
+**Decision:** (maintainer approved the 2026-09-27 recommendation)
+- Retrain on OBBI's own cell, 26.25/50.75 (E13: test RMSE 1.25 °C, vs 1.44 on the old cell).
+- Serve a **Bahrain domain**: the 6 cells Bahrain land snaps to (lat 25.75/26.0/26.25 × lon 50.5/50.75), listed in the model JSON as `domain_cells`.
+- At OBBI's cell: `calibrated: true`, `uncertainty_rmse_C` = the validated RMSE. At the other 5: correction applied as an **unvalidated transfer**, `calibrated: false`, `uncertainty_rmse_C: null`. Outside the domain: no correction.
+**Status:** Accepted.
+**Consequences:** Every Bahrain query now gets a corrected value, but 5 of 6 cells carry no measured error. That is honest but unsatisfying; E14 (regional leave-one-station-out) is the planned way to put a number on transfer error. The `/point` response gained a `correction.calibrated` field — a small schema change before real users exist.
+
 ## 2026-06-23 — FastAPI runtime trio added; train correction against ARCO only (not Open-Meteo)
 
 **Context:** Phase 1 needs to (a) serve the API and (b) train the bias correction. Two stack questions arose. (1) The ceiling lists `fastapi` but not its server/test companions. (2) Open-Meteo's archive API returns a point ERA5 series instantly — tempting as a fast training-data source vs ARCO's slow chunk-1 point pulls.
