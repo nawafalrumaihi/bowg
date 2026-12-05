@@ -10,6 +10,7 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 - `Dockerfile` and `.gcloudignore` (upload whitelist: five files).
 
 ### Changed
+- Landing-page map: Bahrain's outline now comes from OpenStreetMap (via geoBoundaries), which includes reclaimed land, instead of Natural Earth. Each cell is labelled with its real land share and ERA5's, and a "Real Bahrain / What ERA5 sees" toggle shows ERA5's blended cells against the real coastline (E23).
 - Landing page redesigned around the problem: a "work in progress" notice; a map of Bahrain under ERA5's grid with each cell's sea share (80–95%); an average summer day (ERA5 vs thermometer, 2016–2025); one held-out day (19 July 2023) with BOWG, including its 4 pm miss. Charts are responsive, keyboard-accessible, have table views, and use a colour-blind-validated palette in light and dark mode.
 - Service information moved from `/` to `/info`.
 - The ERA5 store opens in a background thread at startup, so the page is served immediately; `/point` and `/info` wait for it (503 if unavailable after 60 s).

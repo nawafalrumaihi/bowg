@@ -227,6 +227,15 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_sst_coastal`
 - **Caveats:** MUR is an interpolated analysis, smoother than raw satellite pixels near coasts; Natural Earth's coastline is coarse and may miss recent reclamation; both datasets are foundation SST (no afternoon skin warming); 09 UTC daily only.
 
+## E23 — Does ERA5's land-sea mask put Bahrain's land where it really is?            (2026-12-05)
+- **Question:** the landing-page map labelled each cell with ERA5's sea share, but the drawn coastline visibly disagreed (the maintainer spotted it: the cell over Zallaq and Hamala looked half land, not 18%). How does ERA5's land fraction compare with the real coastline, cell by cell?
+- **Predictions:** none recorded; this was measured as soon as the mismatch was noticed.
+- **Method:** `phase1/experiment_coastline_vs_mask.py`. ERA5 `land_sea_mask` (ARCO, 2023-07-01) vs the share of each 0.25° cell (centred on its grid point) inside Bahrain's geoBoundaries ADM0 outline (OpenStreetMap-derived, includes reclaimed land), sampled 120 × 120.
+- **Result (land share, ERA5 vs real):** 26.25 N 50.50 E 11% vs 35%; 26.25 N 50.75 E (OBBI) 11% vs 7%; 26.00 N 50.50 E 18% vs **55%**; 26.00 N 50.75 E 20% vs **1%**; 25.75 N 50.50 E 5% vs 5%; 25.75 N 50.75 E 13% vs 6%. Total over the six cells: ERA5 0.78 cells of land, real 1.09.
+- **Verdict:** ERA5 doesn't only under-count Bahrain's land (about 30% less in total); it smears it. The cell that is really half land gets 18%, while a cell of open sea east of Sitra gets 20%. The likely cause is that ERA5 works on a coarser native grid (~31 km) and is interpolated to 0.25°, blurring the coastline. So "ERA5 treats Bahrain as X% sea" understates the problem in the west and overstates land elsewhere. Consistent with E13: land fraction alone does not predict a cell's bias.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_coastline_vs_mask`
+- **Caveats:** OSM coastline as of January 2023 (later reclamation missing); the ADM0 outline is land only, but small piers or causeways count as land; the interpolation explanation is inferred, not checked against ERA5's native grid.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more

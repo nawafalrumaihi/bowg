@@ -31,7 +31,12 @@ New sources are added here in the same pull request that first uses them (see [`
 - Method: Chin, T. M., Vazquez-Cuervo, J., and Armstrong, E. M. (2017). A multi-scale high-resolution analysis of global sea surface temperature. *Remote Sensing of Environment*, 200, 154–169. <https://doi.org/10.1016/j.rse.2017.07.029>
 - Accessed through **NOAA CoastWatch ERDDAP** (West Coast Node, dataset `jplMURSST41`): <https://coastwatch.pfeg.noaa.gov/erddap/>
 
-**Natural Earth** land polygons, 1:10m (E22, and Bahrain's outline on the landing page): public domain. Made with Natural Earth: <https://www.naturalearthdata.com/>
+**Bahrain coastline** (E23 and the landing-page map): geoBoundaries ADM0 for Bahrain, derived from OpenStreetMap.
+- © OpenStreetMap contributors. Data licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/): <https://www.openstreetmap.org/copyright>
+- Cite: Runfola, D., et al. (2020). geoBoundaries: A global database of political administrative boundaries. *PLOS ONE*, 15(4), e0231866. <https://doi.org/10.1371/journal.pone.0231866>
+- Downloaded from <https://www.geoboundaries.org/> (gbOpen, BHR ADM0).
+
+**Natural Earth** land polygons, 1:10m (E22): public domain. Made with Natural Earth: <https://www.naturalearthdata.com/>
 
 **NOAA Integrated Surface Database** (searched for other Bahrain stations): Smith, A., Lott, N., and Vose, R. (2011). The Integrated Surface Database: Recent Developments and Partnerships. *Bulletin of the American Meteorological Society*, 92, 704–708. <https://doi.org/10.1175/2011BAMS3015.1>
 

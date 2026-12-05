@@ -12,7 +12,7 @@
 
 On 19 July 2023 at 13:30 UTC, the thermometer at Bahrain International Airport (OBBI) read **44 °C**. ERA5, the global reanalysis most weather apps and researchers build on, said about **35 °C** for the same place and hour.
 
-That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 km wide, so every grid cell that touches the island is **80–95% sea**. Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
+That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 km wide. Its coarse, blurred coastline treats every grid cell that touches the island as **80–95% sea**, including one that is really about half land (E23). Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
 
 ## What BOWG does
 
