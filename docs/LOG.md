@@ -4,6 +4,10 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+
+
+---
+
 ## 2026-12-05 — E18: wrong air mass; literature check; README origin
 
 - **E18:** ERA5 soil is ~dry in all three cells, so "drier soil at Doha" is wrong. The energy split explains the hot Doha box: Bowen ratio ~0 at OBBI's box (behaves as pure sea), 0.9 at Dhahran, 2.2 at Doha. Maintainer's dewpoint check: ERA5 is 6 °C (OBBI) and 12 °C (Dhahran) too humid where it is too cool, and right at Doha where temperature is right. ERA5 puts marine air over these coastal land stations. Report timing ruled out.
