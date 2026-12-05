@@ -4,188 +4,328 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BOWG: Bahrain Open Weather Gateway</title>
-<meta name="description" content="Global weather data reads Bahrain's summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer, and says how far to trust the result.">
+<meta name="description" content="Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer. Work in progress.">
 <style>
   :root {
-    --bg: #fbfaf7; --fg: #1d2329; --muted: #5b6670; --line: #e3e0d8; --card: #ffffff;
-    --raw: #6b8fb5; --bowg: #c2502b; --obs: #2f6e4f; --warn-bg: #fff6e5; --warn: #8a5a00;
+    color-scheme: light;
+    --bg: #fbfaf7; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #5f5f5f;
+    --line: #e4e1da; --grid: #ececec; --axis: #cfcfcf;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+    --sea: #dcebf7; --land: #e8dcc2; --land-edge: #b9a57c; --cell: #6f8193;
+    --wip-bg: #fff4dc; --wip-text: #6b4a00; --accent: #c2502b;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #14181c; --fg: #e8e6e1; --muted: #9aa4ad; --line: #2b3138; --card: #1b2026;
-            --raw: #8fb0d3; --bowg: #ec7a52; --obs: #6fbf93; --warn-bg: #2a2416; --warn: #e5b45a; }
+    :root {
+      color-scheme: dark;
+      --bg: #121416; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --line: #2c2f33; --grid: #2a2a2a; --axis: #444;
+      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+      --sea: #1c2b3a; --land: #4a4232; --land-edge: #8d7b58; --cell: #8fa3b7;
+      --wip-bg: #2d2615; --wip-text: #e9c37a; --accent: #ec7a52;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
          font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
-  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
-  h2 { font-size: 1.2rem; margin: 36px 0 10px; }
-  .tag { color: var(--muted); margin: 0 0 22px; }
-  .hook { font-size: 1.15rem; margin: 0 0 22px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .card h3 { font-size: .98rem; margin: 0 0 2px; }
-  .card .when { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; }
-  .row .k { color: var(--muted); font-size: .92rem; }
-  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
-  .raw .v { color: var(--raw); } .bowg .v { color: var(--bowg); } .obs .v { color: var(--obs); }
-  .note { font-size: .85rem; color: var(--muted); margin: 10px 0 0; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent;
-           color: var(--fg); border-radius: 7px; padding: 5px 10px; font-size: .85rem; margin-top: 10px; }
-  button:hover { border-color: var(--muted); }
-  button.primary { background: var(--bowg); border-color: var(--bowg); color: #fff; padding: 8px 16px; font-size: .95rem; }
-  .stat { display: flex; gap: 28px; flex-wrap: wrap; margin: 6px 0 0; }
-  .stat div { min-width: 150px; }
-  .stat .n { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .l { color: var(--muted); font-size: .88rem; }
-  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end;
-         background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 20px 48px; }
+  .wip { background: var(--wip-bg); color: var(--wip-text); border-radius: 8px; padding: 9px 14px;
+         font-size: .9rem; margin-bottom: 22px; }
+  .wip strong { font-weight: 700; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 6px; }
+  .lede { font-size: 1.15rem; margin: 0 0 24px; max-width: 46em; }
+  .sub { color: var(--text-secondary); margin: 0 0 14px; max-width: 46em; }
+  .panel { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 10px; }
+  .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .panel h3 { font-size: 1rem; margin: 0 0 2px; }
+  .panel .cap { color: var(--text-secondary); font-size: .85rem; margin: 0 0 8px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text-secondary); }
+  svg .t-strong { fill: var(--text-primary); font-weight: 600; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--text-primary); margin: 4px 0 6px; }
+  .key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 1px; }
+  .k1 { background: var(--series-1); } .k2 { background: var(--series-2); } .k3 { background: var(--series-3); }
+  .chart { position: relative; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--line);
+         border-radius: 8px; padding: 7px 10px; font-size: .82rem; box-shadow: 0 2px 10px rgba(0,0,0,.12);
+         display: none; min-width: 150px; z-index: 2; }
+  .tip .h { color: var(--text-secondary); margin-bottom: 3px; }
+  .tip .r { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .tip .r b { font-variant-numeric: tabular-nums; }
+  .tip .r span { color: var(--text-secondary); }
+  details { margin: 6px 0 4px; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; width: 100%; }
+  th, td { text-align: right; padding: 2px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  .stat { display: flex; gap: 32px; flex-wrap: wrap; margin: 8px 0 0; }
+  .stat .n { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--text-secondary); font-size: .88rem; max-width: 15em; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+  label { display: block; font-size: .85rem; color: var(--text-secondary); margin-bottom: 4px; }
   select, input { width: 100%; font: inherit; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line);
-                  background: var(--bg); color: var(--fg); }
-  #result { margin-top: 14px; }
-  .scope { margin-top: 10px; font-size: .9rem; }
-  .limits { background: var(--warn-bg); border-radius: 10px; padding: 14px 18px; }
-  .limits h2 { margin-top: 0; color: var(--warn); }
-  .limits ul { margin: 0; padding-left: 20px; }
-  a { color: var(--bowg); }
-  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
-  .err { color: var(--bowg); }
+                  background: var(--bg); color: var(--text-primary); }
+  button { font: inherit; cursor: pointer; border-radius: 7px; padding: 8px 16px; border: 1px solid var(--accent);
+           background: var(--accent); color: #fff; }
+  #result { margin-top: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; max-width: 420px; }
+  .row .k { color: var(--text-secondary); font-size: .92rem; }
+  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
+  .note { font-size: .85rem; color: var(--text-secondary); }
+  .limits ul { margin: 6px 0 0; padding-left: 20px; }
+  a { color: var(--accent); }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: .85rem; }
+  .err { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
+  <div class="wip" role="note"><strong>Work in progress.</strong> BOWG is an early research prototype, built in the open. Its correction is validated at one station, in summer only. <a href="https://github.com/nawafalrumaihi/bowg">Follow along or give feedback on GitHub</a>.</div>
+
   <h1>Bahrain Open Weather Gateway</h1>
-  <p class="tag">Open, reality-corrected weather data for Bahrain. Research prototype.</p>
+  <p class="lede">Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer, and says how far to trust the result.</p>
 
-  <p class="hook">Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. <strong>BOWG corrects it against a real Bahraini thermometer</strong>, and tells you how far to trust the result.</p>
-
-  <div class="cards" id="examples">
-    <div class="card" data-time="2023-07-19T10:00:00Z">
-      <h3>A typical summer afternoon</h3>
-      <p class="when">19 July 2023, 1 pm, Bahrain International Airport</p>
-      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">35.0 °C</span></div>
-      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">40.2 °C</span></div>
-      <div class="row obs"><span class="k">Thermometer</span><span class="v">40.0 °C</span></div>
-      <button type="button" data-live>Fetch live from ERA5</button>
+  <h2>The problem</h2>
+  <p class="sub">ERA5, the global dataset most weather apps and researchers build on, divides the world into cells about 28 km across. Bahrain is about 15 km wide.</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Bahrain under ERA5's grid</h3>
+      <p class="cap">Share of each cell ERA5 treats as sea</p>
+      <svg id="map" role="img" aria-labelledby="mapdesc"><desc id="mapdesc">Bahrain's islands drawn under six ERA5 grid cells. ERA5 treats each cell as 80 to 95 percent sea. The airport thermometer sits in a cell that is 89 percent sea.</desc></svg>
+      <p class="cap" style="margin-top:8px">Each square is one ERA5 cell (0.25°, about 28 km). Outline: Natural Earth.</p>
     </div>
-    <div class="card" data-time="2023-07-19T13:00:00Z">
-      <h3>One of the hottest hours</h3>
-      <p class="when">19 July 2023, 4 pm, same place</p>
-      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">35.3 °C</span></div>
-      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">39.2 °C</span></div>
-      <div class="row obs"><span class="k">Thermometer</span><span class="v">44.0 °C</span></div>
-      <p class="note">BOWG corrects the typical error at each hour. It can't see that a particular day will be unusually hot.</p>
-      <button type="button" data-live>Fetch live from ERA5</button>
-    </div>
-    <div class="card" data-time="2023-07-19T01:00:00Z">
-      <h3>At night</h3>
-      <p class="when">19 July 2023, 4 am, same place</p>
-      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">33.7 °C</span></div>
-      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">34.0 °C</span></div>
-      <div class="row obs"><span class="k">Thermometer</span><span class="v">35.0 °C</span></div>
-      <p class="note">At night the sea and land are closer in temperature, so the global data is nearly right.</p>
-      <button type="button" data-live>Fetch live from ERA5</button>
+    <div class="panel">
+      <h3>An average summer day at the airport</h3>
+      <p class="cap">Mean temperature by hour, June–August 2016–2025 (°C, Bahrain time)</p>
+      <div class="legend"><span><i class="key k3"></i>Thermometer</span><span><i class="key k1"></i>Global data (ERA5)</span></div>
+      <div class="chart" id="meanChart"></div>
+      <p class="note">The sea barely warms during the day, so ERA5's mostly-sea cell stays near 34 °C while the land heats to about 39 °C. At night the two nearly agree.</p>
+      <details><summary>Show as a table</summary><div id="meanTable"></div></details>
     </div>
   </div>
 
+  <h2>What BOWG does</h2>
+  <p class="sub">It learns, from ten summers of the airport thermometer, how far ERA5 is off at each hour of the day, and corrects for it. Here is one real day it was not trained on.</p>
+  <div class="panel">
+    <h3>19 July 2023, Bahrain International Airport</h3>
+    <p class="cap">Hourly temperature (°C, Bahrain time). BOWG's values come from a correction trained on the other nine summers.</p>
+    <div class="legend"><span><i class="key k3"></i>Thermometer</span><span><i class="key k2"></i>BOWG</span><span><i class="key k1"></i>Global data (ERA5)</span></div>
+    <div class="chart" id="dayChart"></div>
+    <p class="note">BOWG closes most of the afternoon gap. It can't see that a particular day will be unusually hot: at 4 pm the thermometer read 44 °C and BOWG said 39.2 °C.</p>
+    <details><summary>Show as a table</summary><div id="dayTable"></div></details>
+  </div>
+
   <h2>How accurate is it?</h2>
-  <p>Tested at the airport on ten summers (2016–2025), each predicted by a correction trained on the other nine:</p>
+  <p class="sub">Tested at the airport on ten summers, each predicted by a correction trained on the other nine:</p>
   <div class="stat">
     <div><div class="n">3.19 °C</div><div class="l">typical error of raw ERA5</div></div>
-    <div><div class="n" style="color:var(--bowg)">1.35 °C</div><div class="l">typical error after BOWG's correction</div></div>
+    <div><div class="n" style="color:var(--accent)">1.35 °C</div><div class="l">typical error after BOWG's correction</div></div>
     <div><div class="n">1.75 °C</div><div class="l">Open-Meteo's historical archive, same hours (2017–2025)</div></div>
   </div>
 
   <h2>Try it</h2>
-  <form id="q">
-    <div>
-      <label for="loc">Place</label>
-      <select id="loc">
-        <option value="26.27,50.63">Bahrain International Airport (calibrated)</option>
-        <option value="26.22,50.59">Manama (unvalidated transfer)</option>
-        <option value="26.13,50.55">Riffa (unvalidated transfer)</option>
-        <option value="25.29,51.53">Doha, Qatar (outside BOWG's area)</option>
-      </select>
-    </div>
-    <div>
-      <label for="date">Date</label>
-      <input id="date" type="date" value="2024-08-01" min="1940-01-01">
-    </div>
-    <div>
-      <label for="hour">Time (Bahrain, UTC+3)</label>
-      <select id="hour"></select>
-    </div>
-    <div><button class="primary" type="submit">Get temperature</button></div>
-  </form>
-  <div id="result" aria-live="polite"></div>
+  <div class="panel">
+    <form id="q">
+      <div>
+        <label for="loc">Place</label>
+        <select id="loc">
+          <option value="26.27,50.63">Bahrain International Airport (calibrated)</option>
+          <option value="26.22,50.59">Manama (unvalidated transfer)</option>
+          <option value="26.13,50.55">Riffa (unvalidated transfer)</option>
+          <option value="25.29,51.53">Doha, Qatar (outside BOWG's area)</option>
+        </select>
+      </div>
+      <div><label for="date">Date</label><input id="date" type="date" value="2024-08-01" min="1940-01-01"></div>
+      <div><label for="hour">Time (Bahrain, UTC+3)</label><select id="hour"></select></div>
+      <div><button type="submit">Get temperature</button></div>
+    </form>
+    <div id="result" aria-live="polite"></div>
+  </div>
 
+  <h2>Limits, stated plainly</h2>
   <div class="limits">
-    <h2>Limits, stated plainly</h2>
     <ul>
       <li><strong>One thermometer.</strong> Calibrated and validated only at the airport. Elsewhere in Bahrain the correction is applied but its error is unmeasured; outside Bahrain there is none.</li>
       <li><strong>Summer only.</strong> Trained on June–August. Other months get the raw value.</li>
       <li><strong>Historical data, not a forecast.</strong> Data runs up to about six days behind real time. Not for safety-critical use or heat warnings.</li>
+      <li><strong>Still changing.</strong> Methods and numbers may change as more ground truth comes in. Every experiment, including the failures, is <a href="https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md">documented on GitHub</a>.</li>
     </ul>
   </div>
 
   <footer>
-    <p><a href="https://github.com/nawafalrumaihi/bowg">Source code, method and all experiments on GitHub</a> · <a href="/docs">API documentation</a> · Raw JSON: <code>/point?lat=…&amp;lon=…&amp;time=…</code></p>
-    <p>ERA5 by ECMWF for the Copernicus Climate Change Service, read through Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information (2016–2026); neither the European Commission nor ECMWF is responsible for any use made of it. Airport observations by Bahrain's Meteorological Directorate, via the Iowa Environmental Mesonet. <a href="https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md">Full credits</a>.</p>
+    <p><a href="https://github.com/nawafalrumaihi/bowg">Source code, method and experiments on GitHub</a> · <a href="/docs">API documentation</a> · Raw JSON: <code>/point?lat=…&amp;lon=…&amp;time=…</code></p>
+    <p>ERA5 by ECMWF for the Copernicus Climate Change Service, read through Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information (2016–2026); neither the European Commission nor ECMWF is responsible for any use made of it. Airport observations by Bahrain's Meteorological Directorate, via the Iowa Environmental Mesonet. Coastline from Natural Earth. <a href="https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md">Full credits</a>.</p>
     <p>Code MIT, docs and data CC BY 4.0. Built by Nawaf Alrumaihi with Claude Code.</p>
   </footer>
 </main>
 <script>
+const DATA = {"mean":{"era5":[33.6,33.6,33.5,33.4,33.4,33.4,33.3,33.4,33.5,33.6,33.7,33.8,33.8,33.9,34.0,34.0,34.0,34.0,33.9,33.8,33.8,33.8,33.7,33.7],"obs":[34.4,34.2,34.1,33.9,33.7,33.5,33.9,35.1,36.2,37.3,38.1,38.6,38.9,39.0,38.9,38.5,37.9,37.1,36.2,35.3,34.9,34.7,34.6,34.5]},"day":{"era5":[34.1,33.7,33.6,33.6,33.7,33.6,33.7,33.9,34.2,34.5,34.5,34.6,34.8,35.0,35.0,35.3,35.3,35.4,35.5,35.5,35.5,35.5,35.7,35.8],"obs":[36,35,35,34,35,34,34,36,39,38,39,39,41,40,42,43,44,42,38,37,37,36,37,36],"bowg":[34.9,34.3,34.2,34.0,33.9,33.8,34.2,35.6,37.0,38.2,38.9,39.5,39.9,40.2,40.0,39.7,39.2,38.6,37.7,36.9,36.5,36.4,36.6,36.6]},"cells":[{"lat":26.25,"lon":50.5,"sea":89},{"lat":26.25,"lon":50.75,"sea":89,"station":true},{"lat":26.0,"lon":50.5,"sea":82},{"lat":26.0,"lon":50.75,"sea":80},{"lat":25.75,"lon":50.5,"sea":95},{"lat":25.75,"lon":50.75,"sea":87}],"rings":[[[50.552,26.194],[50.595,26.16],[50.605,26.175],[50.62,26.185],[50.626,26.17],[50.633,26.147],[50.646,26.146],[50.636,26.134],[50.635,26.116],[50.615,26.111],[50.621,26.053],[50.618,25.965],[50.604,25.855],[50.594,25.833],[50.565,25.79],[50.565,25.79],[50.559,25.82],[50.547,25.853],[50.531,25.885],[50.511,25.913],[50.468,25.958],[50.46,25.985],[50.48,26.019],[50.485,26.033],[50.491,26.048],[50.485,26.086],[50.47,26.123],[50.453,26.15],[50.449,26.162],[50.45,26.178],[50.461,26.225],[50.469,26.237],[50.481,26.243],[50.482,26.243],[50.483,26.243],[50.504,26.242],[50.516,26.24],[50.532,26.233],[50.545,26.228],[50.587,26.242],[50.593,26.239],[50.597,26.226],[50.605,26.216],[50.607,26.212],[50.609,26.208],[50.604,26.198],[50.594,26.195],[50.566,26.199],[50.552,26.194]],[[50.398,26.175],[50.408,26.172],[50.419,26.166],[50.419,26.149],[50.421,26.135],[50.423,26.12],[50.405,26.124],[50.386,26.123],[50.381,26.139],[50.383,26.16],[50.398,26.175]],[[50.602,26.279],[50.633,26.287],[50.655,26.277],[50.656,26.262],[50.656,26.247],[50.671,26.227],[50.684,26.222],[50.679,26.208],[50.674,26.203],[50.657,26.211],[50.653,26.225],[50.648,26.239],[50.634,26.242],[50.621,26.245],[50.612,26.241],[50.6,26.263],[50.602,26.279]],[[50.774,25.722],[50.783,25.72],[50.791,25.726],[50.801,25.731],[50.801,25.725],[50.798,25.716],[50.791,25.706],[50.783,25.697],[50.788,25.693],[50.796,25.685],[50.792,25.68],[50.78,25.682],[50.774,25.679],[50.766,25.672],[50.762,25.668],[50.767,25.655],[50.774,25.645],[50.776,25.639],[50.769,25.636],[50.765,25.63],[50.764,25.622],[50.77,25.618],[50.774,25.612],[50.768,25.606],[50.762,25.598],[50.757,25.589],[50.76,25.582],[50.757,25.58],[50.745,25.585],[50.738,25.596],[50.741,25.605],[50.749,25.621],[50.748,25.631],[50.748,25.644],[50.74,25.653],[50.74,25.662],[50.741,25.674],[50.745,25.687],[50.755,25.702],[50.769,25.717],[50.774,25.722]],[[50.776,25.753],[50.783,25.756],[50.79,25.755],[50.791,25.749],[50.781,25.745],[50.776,25.753]],[[50.805,25.679],[50.82,25.679],[50.817,25.669],[50.808,25.664],[50.804,25.67],[50.802,25.675],[50.805,25.679]],[[50.793,25.652],[50.8,25.651],[50.812,25.65],[50.817,25.644],[50.815,25.637],[50.812,25.632],[50.808,25.633],[50.803,25.634],[50.796,25.633],[50.791,25.631],[50.786,25.639],[50.788,25.644],[50.785,25.648],[50.787,25.653],[50.793,25.652]]],"station":[50.6336,26.2708]};
 (function () {
-  const AIRPORT = { lat: 26.27, lon: 50.63 };
-  const fmt = (v) => (v === null || v === undefined) ? "n/a" : v.toFixed(1) + " °C";
-  const get = (lat, lon, time) =>
-    fetch(`/point?lat=${lat}&lon=${lon}&time=${encodeURIComponent(time)}`)
-      .then(async (r) => { const j = await r.json(); if (!r.ok) throw j; return j; });
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const txt = (parent, x, y, s, attrs) => { const t = el("text", Object.assign({ x, y }, attrs || {}), parent); t.textContent = s; return t; };
+  const hourLabel = (h) => h === 0 ? "midnight" : h === 12 ? "noon" : (h % 12) + (h < 12 ? " am" : " pm");
 
-  document.querySelectorAll("[data-live]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const card = btn.closest(".card");
-      btn.disabled = true; btn.textContent = "Fetching…";
-      get(AIRPORT.lat, AIRPORT.lon, card.dataset.time).then((r) => {
-        card.querySelector('[data-f="raw"]').textContent = fmt(r.raw_C);
-        card.querySelector('[data-f="corr"]').textContent = fmt(r.corrected_C);
-        btn.textContent = "Fetched live ✓";
-      }).catch(() => { btn.disabled = false; btn.textContent = "Couldn't fetch; try again"; });
+  // ---- Map: Bahrain under the six ERA5 cells -------------------------------
+  (function map() {
+    const svg = document.getElementById("map");
+    const lon0 = 50.33, lon1 = 50.92, lat1 = 26.42, lat0 = 25.55, cosl = Math.cos(26 * Math.PI / 180);
+    const MW = 300, k = MW / ((lon1 - lon0) * cosl), MH = Math.round((lat1 - lat0) * k);
+    svg.setAttribute("viewBox", `0 0 ${MW} ${MH}`);
+    const X = (lon) => (lon - lon0) * cosl * k;
+    const Y = (lat) => (lat1 - lat) * k;
+    el("rect", { x: 0, y: 0, width: MW, height: MH, fill: "var(--sea)", rx: 6 }, svg);
+    for (const ring of DATA.rings) {
+      el("path", { d: "M" + ring.map(([lo, la]) => X(lo).toFixed(1) + "," + Y(la).toFixed(1)).join("L") + "Z",
+                   fill: "var(--land)", stroke: "var(--land-edge)", "stroke-width": 0.8 }, svg);
+    }
+    for (const c of DATA.cells) {
+      const x0 = X(c.lon - 0.125), x1 = X(c.lon + 0.125), y0 = Y(c.lat + 0.125), y1 = Y(c.lat - 0.125);
+      el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "none", stroke: "var(--cell)", "stroke-width": 1 }, svg);
+      const cx = (x0 + x1) / 2, top = y0 + 18;
+      txt(svg, cx, top, c.sea + "% sea", { "text-anchor": "middle", class: "t-strong" });
+    }
+    const sx = X(DATA.station[0]), sy = Y(DATA.station[1]);
+    el("circle", { cx: sx, cy: sy, r: 4.5, fill: "var(--text-primary)", stroke: "var(--sea)", "stroke-width": 2 }, svg);
+    txt(svg, sx + 8, sy + 14, "Airport thermometer", { class: "t-strong" });
+  })();
+
+  // ---- Line chart with crosshair tooltip -----------------------------------
+  function lineChart(id, series, yMin, yMax, labels) {
+    const host = document.getElementById(id);
+    let lastW = 0;
+    const render = () => {
+    const W = Math.max(280, Math.round(host.clientWidth)), narrow = W < 480;
+    if (W === lastW) return; lastW = W; host.textContent = "";
+    const H = narrow ? 230 : Math.min(300, Math.round(W * 0.42)), m = { l: 34, r: 100, t: 14, b: 26 };
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img" }, host);
+    el("desc", {}, svg).textContent = labels.desc;
+    const X = (i) => m.l + i * (W - m.l - m.r) / 23;
+    const Y = (v) => m.t + (yMax - v) * (H - m.t - m.b) / (yMax - yMin);
+    for (let v = yMin; v <= yMax; v += 2) {
+      el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+      txt(svg, m.l - 6, Y(v) + 4, v + "°", { "text-anchor": "end" });
+    }
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(yMin), y2: Y(yMin), stroke: "var(--axis)", "stroke-width": 1 }, svg);
+    for (let h = 0; h < 24; h += narrow ? 6 : 3) txt(svg, X(h), H - 8, hourLabel(h), { "text-anchor": "middle" });
+    // direct end labels: nudge apart if they collide
+    const ends = series.map((s) => ({ s, y: Y(s.values[23]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    for (const s of series) {
+      el("path", { d: s.values.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(""),
+                   fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    }
+    for (const e of ends) txt(svg, X(23) + 8, e.y + 4, e.s.short, { class: "t-strong" });
+    for (const a of labels.annotate || []) {
+      const s = series.find((q) => q.key === a.key);
+      el("circle", { cx: X(a.h), cy: Y(s.values[a.h]), r: 4, fill: `var(${s.color})`, stroke: "var(--surface-1)", "stroke-width": 2 }, svg);
+      txt(svg, X(a.h) + (a.dx || 0), Y(s.values[a.h]) + (a.dy || -10), a.text, { "text-anchor": a.anchor || "middle", class: "t-strong" });
+    }
+    const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const dots = series.map((s) => el("circle", { r: 4, fill: `var(${s.color})`, stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg));
+    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", tabindex: 0 }, svg);
+    const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+    let cur = 12;
+    const show = (i) => {
+      cur = Math.max(0, Math.min(23, i));
+      cross.setAttribute("x1", X(cur)); cross.setAttribute("x2", X(cur)); cross.setAttribute("visibility", "visible");
+      series.forEach((s, j) => { dots[j].setAttribute("cx", X(cur)); dots[j].setAttribute("cy", Y(s.values[cur])); dots[j].setAttribute("visibility", "visible"); });
+      tip.textContent = "";
+      const h = document.createElement("div"); h.className = "h"; h.textContent = hourLabel(cur) + " (Bahrain time)"; tip.appendChild(h);
+      for (const s of series) {
+        const r = document.createElement("div"); r.className = "r";
+        const name = document.createElement("span"); const key = document.createElement("i"); key.className = "key " + s.keyClass;
+        name.appendChild(key); name.appendChild(document.createTextNode(s.name));
+        const v = document.createElement("b"); v.textContent = s.values[cur].toFixed(1) + " °C";
+        r.appendChild(name); r.appendChild(v); tip.appendChild(r);
+      }
+      const px = X(cur);
+      tip.style.display = "block";
+      tip.style.left = (px + 12 + tip.offsetWidth > W ? px - 12 - tip.offsetWidth : px + 12) + "px";
+      tip.style.top = "8px";
+    };
+    const hide = () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); };
+    hit.addEventListener("pointermove", (ev) => {
+      const rect = svg.getBoundingClientRect(), x = (ev.clientX - rect.left) * W / rect.width;
+      show(Math.round((x - m.l) * 23 / (W - m.l - m.r)));
     });
-  });
-
-  const hour = document.getElementById("hour");
-  for (let h = 0; h < 24; h++) {
-    const o = document.createElement("option");
-    o.value = h; o.textContent = String(h).padStart(2, "0") + ":00";
-    if (h === 14) o.selected = true;
-    hour.appendChild(o);
+    hit.addEventListener("pointerleave", hide);
+    hit.addEventListener("focus", () => show(cur));
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight") show(cur + 1); if (ev.key === "ArrowLeft") show(cur - 1); });
+    };
+    render();
+    let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 120); });
   }
 
+  function table(id, series) {
+    const t = document.createElement("table");
+    const head = t.insertRow(); const th0 = document.createElement("th"); th0.textContent = "Hour"; head.appendChild(th0);
+    for (const s of series) { const th = document.createElement("th"); th.textContent = s.name + " (°C)"; head.appendChild(th); }
+    for (let h = 0; h < 24; h++) {
+      const r = t.insertRow(); r.insertCell().textContent = String(h).padStart(2, "0") + ":00";
+      for (const s of series) r.insertCell().textContent = s.values[h].toFixed(1);
+    }
+    document.getElementById(id).appendChild(t);
+  }
+
+  const S = {
+    obs:  { key: "obs",  name: "Thermometer", short: "Thermometer", color: "--series-3", keyClass: "k3" },
+    bowg: { key: "bowg", name: "BOWG", short: "BOWG", color: "--series-2", keyClass: "k2" },
+    era5: { key: "era5", name: "Global data (ERA5)", short: "ERA5", color: "--series-1", keyClass: "k1" },
+  };
+  const meanSeries = [Object.assign({ values: DATA.mean.obs }, S.obs), Object.assign({ values: DATA.mean.era5 }, S.era5)];
+  lineChart("meanChart", meanSeries, 32, 40, {
+    desc: "Average summer day at Bahrain airport. The thermometer rises from about 34 degrees at dawn to 39 degrees at 1 pm; ERA5 stays between 33 and 34 degrees all day.",
+    annotate: [{ key: "obs", h: 13, text: "39.0°", dy: -10 }, { key: "era5", h: 13, text: "33.9°", dy: 20 }],
+  });
+  table("meanTable", meanSeries);
+
+  const daySeries = [Object.assign({ values: DATA.day.obs }, S.obs), Object.assign({ values: DATA.day.bowg }, S.bowg), Object.assign({ values: DATA.day.era5 }, S.era5)];
+  lineChart("dayChart", daySeries, 32, 46, {
+    desc: "19 July 2023 at Bahrain airport. ERA5 stays near 34 to 35 degrees. BOWG follows the thermometer's daytime rise to about 40 degrees, but the thermometer peaks at 44 degrees at 4 pm.",
+    annotate: [{ key: "obs", h: 16, text: "44° measured", dy: -10 }, { key: "bowg", h: 16, text: "39.2° BOWG", dx: -10, dy: 18, anchor: "end" }],
+  });
+  table("dayTable", daySeries);
+
+  // ---- Query form -----------------------------------------------------------
+  const hour = document.getElementById("hour");
+  for (let h = 0; h < 24; h++) {
+    const o = document.createElement("option"); o.value = h; o.textContent = String(h).padStart(2, "0") + ":00";
+    if (h === 14) o.selected = true; hour.appendChild(o);
+  }
   const out = document.getElementById("result");
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const row = (label, value, keyClass) => {
+    const r = document.createElement("div"); r.className = "row";
+    const k = document.createElement("span"); k.className = "k";
+    if (keyClass) { const i = document.createElement("i"); i.className = "key " + keyClass; k.appendChild(i); }
+    k.appendChild(document.createTextNode(label));
+    const v = document.createElement("span"); v.className = "v"; v.textContent = value;
+    r.appendChild(k); r.appendChild(v); return r;
+  };
+  const fmt = (v) => (v === null || v === undefined) ? "n/a" : v.toFixed(1) + " °C";
   document.getElementById("q").addEventListener("submit", (e) => {
     e.preventDefault();
     const [lat, lon] = document.getElementById("loc").value.split(",");
-    const d = document.getElementById("date").value;
-    if (!d) return;
-    const local = new Date(`${d}T${String(hour.value).padStart(2, "0")}:00:00+03:00`);
-    const time = local.toISOString().replace(".000", "");
-    out.innerHTML = "<p>Fetching from ERA5…</p>";
-    get(lat, lon, time).then((r) => {
+    const d = document.getElementById("date").value; if (!d) return;
+    const time = new Date(`${d}T${String(hour.value).padStart(2, "0")}:00:00+03:00`).toISOString().replace(".000", "");
+    const url = `/point?lat=${lat}&lon=${lon}&time=${encodeURIComponent(time)}`;
+    out.textContent = "Fetching from ERA5…";
+    fetch(url).then(async (r) => { const j = await r.json(); if (!r.ok) throw j; return j; }).then((r) => {
       const c = r.correction || {};
-      const unc = c.uncertainty_rmse_C ? ` (typical error ±${c.uncertainty_rmse_C.toFixed(2)} °C)` : "";
-      out.innerHTML = `<div class="card">
-        <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v">${fmt(r.raw_C)}</span></div>
-        <div class="row bowg"><span class="k">BOWG${esc(unc)}</span><span class="v">${fmt(r.corrected_C)}</span></div>
-        <p class="scope">${esc(c.scope || "")}</p>
-        <p class="note">ERA5 grid cell ${r.grid_cell.lat}°N, ${r.grid_cell.lon}°E · ${esc(r.data_tier)} ·
-          <a href="/point?lat=${lat}&lon=${lon}&time=${encodeURIComponent(time)}">raw JSON</a></p></div>`;
+      out.textContent = "";
+      out.appendChild(row("Global data (ERA5)", fmt(r.raw_C), "k1"));
+      out.appendChild(row("BOWG" + (c.uncertainty_rmse_C ? ` (typical error ±${c.uncertainty_rmse_C.toFixed(2)} °C)` : ""), fmt(r.corrected_C), "k2"));
+      const p = document.createElement("p"); p.className = "note"; p.textContent = c.scope || ""; out.appendChild(p);
+      const q = document.createElement("p"); q.className = "note";
+      q.textContent = `ERA5 grid cell ${r.grid_cell.lat}°N, ${r.grid_cell.lon}°E · ${r.data_tier} · `;
+      const a = document.createElement("a"); a.href = url; a.textContent = "raw JSON"; q.appendChild(a); out.appendChild(q);
     }).catch((err) => {
       const msg = (err && err.detail && (err.detail.error || err.detail)) || "Request failed; try again.";
-      out.innerHTML = `<p class="err">${esc(typeof msg === "string" ? msg : JSON.stringify(msg))}</p>`;
+      out.textContent = ""; const p = document.createElement("p"); p.className = "err";
+      p.textContent = typeof msg === "string" ? msg : JSON.stringify(msg); out.appendChild(p);
     });
   });
 })();
