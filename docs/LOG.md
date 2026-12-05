@@ -11,7 +11,9 @@ Chronological session log. Newest at top. Append-only.
 
 - **E20:** correcting the 9 km IFS gives 1.35–1.37 °C, the same as BOWG on ERA5 (1.36). Both predicted "about the same". Two models converge on ~1.35: the limit is now the method, not the grid. IFS night bias jumped in 2025 (likely a model upgrade), so the correction briefly hurt; BOWG stays on ERA5.
 
-**Next:** (1) average the corrected ERA5 and IFS series (do their day-to-day errors cancel?); (2) day-specific information to go below ~1.35 (e.g. wind, cloud, dust); (3) dewpoint correction at OBBI.
+- **E21:** averaging corrected ERA5 and corrected IFS gives **1.22 °C**, beating both (1.36, 1.37) in every one of 9 summers; error correlation 0.60. ERA5 is better at night, IFS by day.
+
+**Next:** (1) hour-dependent weights for the average (LOYO); (2) decide whether BOWG should serve a two-source product (DECISIONS: licensing, IFS drift); (3) dewpoint correction at OBBI.
 
 ---
 

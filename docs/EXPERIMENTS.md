@@ -203,6 +203,16 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_ifs_correction`
 - **Caveats:** one station; the 2025 shift is attributed to a model upgrade by timing only.
 
+## E21 — Average corrected ERA5 and corrected 9 km IFS            (2026-12-05)
+- **Question:** E20 found both corrected models stall at ~1.35 °C. If their remaining day-to-day errors are partly independent, does averaging the two beat that floor?
+- **Predictions (recorded before the result):** maintainer: none given. Claude: a small gain, ~1.25–1.30 °C, since the models share physics and observations.
+- **Method:** `phase1/experiment_ensemble.py`. OBBI, JJA 2017–2025, 19,868 h. Both corrections leave-one-year-out; equal-weight average; correlation of the two error series.
+- **Result:** error correlation **r = 0.60** (theory for averaging two equal predictors: × √((1+r)/2) = × 0.90). RMSE: BOWG 1.36, IFS corrected 1.37, **average 1.22 °C**. The average beats **both** components in **every one of 9 summers**. By hour: ERA5 better at night (02:00 local 1.12 vs 1.48), IFS better by day (10:00 local 1.32 vs 1.70).
+- **Verdict:** the ~1.35 floor is a single-model floor, not a hard one: two partly independent models cancel ~10% of the residual, exactly as the correlation predicts. Claude's prediction slightly too pessimistic. Next candidate: **hour-dependent weights** (ERA5 at night, IFS by day), validated leave-one-year-out to avoid overfitting.
+- **Product implication (not acted on):** serving the average adds a second source (operational IFS via Open-Meteo) and inherits its upgrade drift (E20). Needs a DECISIONS entry before any API change.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_ensemble`
+- **Caveats:** one station; IFS available from 2017; Open-Meteo's terms and ECMWF open-data licensing to check before serving.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
