@@ -21,8 +21,9 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 **Context:** The repo is public but had no license, so nobody could legally reuse or fork it, which contradicts the "forkable, citable" goal. The top level held 17 Markdown files, several stale, and a README written for the maintainer and the AI.
 **Decision:** (maintainer chose)
 - **MIT for code; CC BY 4.0 for docs and BOWG-produced data** (e.g. the trained correction). Anyone can reuse it, with credit. `CITATION.cff` added. Third-party terms (Copernicus for ERA5, Iowa Mesonet for METAR) are stated in `LICENSE-DOCS.md`.
+- **Layout:** living docs in `docs/`, superseded planning docs moved out of the public repo. README rewritten for visitors: problem, results, a 2-minute quickstart (the trained model is committed, so no data download is needed), honest limits.
 **Status:** Accepted.
-**Consequences:** Every committed file is now explicitly public and reusable. `docs/archive/LINKAGES.md` mentions other personal projects; it was already public before this change.
+**Consequences:** Every committed file is now explicitly public and reusable. Superseded planning docs were later moved out of the public repo (see the 2026-12-05 entry below in LOG).
 
 ## 2026-12-03 — Bahrain domain: calibrate at OBBI's own cell, transfer across 6 cells
 
@@ -56,7 +57,9 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ## 2026-06-23 — GitHub private remote as the second backup layer
 
+**Context:** The 2026-05-22 scaffolding `git init` did not persist — the local folder was restored from a backup that didn't carry `.git`, losing all `phase0/` code and the `.venv`. The "GitHub remote or not" question left open at scaffolding is now forced by data loss.
 **Status:** Accepted.
+**Consequences:** Code now survives local data loss. Two backup layers can diverge — `git push` is a deliberate step, not automatic, so commit after meaningful work. `.cdsapirc` stays out of the repo (lives in `~`); CDS access must be re-established separately if lost.
 
 ## 2026-05-23 — Satellite thermal access via Microsoft Planetary Computer
 

@@ -4,15 +4,11 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
-
-
----
-
 ## 2026-12-05 — E18: wrong air mass; literature check; README origin
 
 - **E18:** ERA5 soil is ~dry in all three cells, so "drier soil at Doha" is wrong. The energy split explains the hot Doha box: Bowen ratio ~0 at OBBI's box (behaves as pure sea), 0.9 at Dhahran, 2.2 at Doha. Maintainer's dewpoint check: ERA5 is 6 °C (OBBI) and 12 °C (Dhahran) too humid where it is too cool, and right at Doha where temperature is right. ERA5 puts marine air over these coastal land stations. Report timing ruled out.
 - **Literature:** `docs/RELATED-WORK.md` added. Carniel et al. 2026 (Science Advances) independently finds ERA5 misses Gulf coastal humid heat by >4 °C. SCOPE-ERA5 is the closest prior art (daily, global, restricted, non-commercial; OBBI coverage unconfirmed). Ullah et al. 2024 reports coastal *warm* bias (abstract only), consistent with "coastal error depends on site".
-- README gained a "Why this exists" note from the maintainer.
+- README gained a "Why this exists" section.
 
 **Next:** (1) check the regridding hypothesis (does ERA5's native grid classify Bahrain's cells as sea?); (2) dewpoint correction at OBBI, the prerequisite for any heat index; (3) still pending: benchmark vs Open-Meteo.
 
@@ -40,7 +36,7 @@ Chronological session log. Newest at top. Append-only.
 
 ## 2026-12-05 — Repo made visitor-friendly; E14 data pulled; why ARCO pulls are slow
 
-- **Repo:** MIT + CC BY 4.0, `CITATION.cff`, docs moved to `docs/` (+ `docs/archive/`), README rewritten for visitors with a real `/point` example, CLAUDE.md updated (the "no code exists" text was stale). See DECISIONS 2026-12-05.
+- **Repo:** MIT + CC BY 4.0, `CITATION.cff`, docs moved to `docs/` (superseded planning docs later moved out of the public repo), README rewritten for visitors with a real `/point` example, CLAUDE.md updated (the "no code exists" text was stale). See DECISIONS 2026-12-05.
 - **Why pulls are slow (measured):** ARCO chunk-1 stores each hour as one whole-globe chunk (1 × 721 × 1440). A point series downloads ~2.5 MB per hour to keep one value: ~6 GB per summer for 9 KB. Two parallel pulls ran at ~467 Mbit/s on eno1, so the line isn't the limit; the layout is. **Before any larger pull, look for a time-series-chunked ERA5 copy.**
 - **E14 inputs:** station fetch and ERA5 pull now take any ICAO / any grid cell. OEDR (Dhahran) and OTHH (Doha Hamad) observations cached for 2016–2025. Dhahran has 17 spike readings (e.g. 56 °C on 2018-07-06 with neighbouring hours at 45), so E14 uses a 5-hour-median spike filter (6 °C).
 
@@ -60,12 +56,13 @@ Chronological session log. Newest at top. Append-only.
 
 ## 2026-12-03 — Domain bug fixed; regional stations found
 
+- Environment rebuilt from `requirements.txt` on Python 3.11 — the recovery contract worked.
 - **Domain fix (DECISIONS 2026-12-03, E13):** retrained on OBBI's own cell 26.25/50.75 → test RMSE **1.25 °C** (was 1.44). `/point` now corrects all 6 Bahrain cells; only OBBI's cell claims an RMSE, the rest are labelled unvalidated transfer. Smoke test extended (OBBI, Manama, Riffa, Doha, Paris) and green.
 - Maintainer predicted "bigger correction, same error": correction actually got smaller (peak −5.25 vs −6.29) despite the new cell having less land (11% vs 18%) → land fraction alone doesn't predict the bias.
 - Hottest-day check: OBBI 2023-07-19 13 UTC corrected to 39.0 vs observed ~44 — the mean-bias hot-tail problem, concretely.
 - Iowa Mesonet returned 429 on back-to-back requests; a retry worked. Fetch script has no backoff yet.
 - Found 7 archived METAR stations within ~150 km (Dhahran, Doha ×2, Jubail, Dammam, Al-Ahsa, Al Udeid) → planned E14, regional leave-one-station-out.
-- **Working mode change:** maintainer wants to learn hands-on — predictions are recorded before results.
+- **Working mode:** predictions are recorded before results (see EXPERIMENTS).
 
 - **E15, ten summers (JJA 2016–2025), leave-one-year-out:** RMSE **1.35 °C** mean (1.24–1.56 by year) — the 1.25 from E13 was a good year. Hot tail **−2.25 °C**, negative every year: more data doesn't fix it (prediction confirmed). Shipped model now trained on all 10 summers; caches are per-summer and resumable; Mesonet fetch retries on 429.
 - **Summer guard (2026-09-27 item 2a):** API corrects only in Jun–Aug (`season_months` in the model JSON); other months return raw with a note. Smoke test checks January at OBBI.
@@ -135,8 +132,9 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 
 ## 2026-06-23 — GitHub backup established + Phase 0 spine reconstructed
 
+**Two things happened.** (1) Discovered the local git repo from the 2026-05-22 scaffolding was **gone** — the folder was restored from a backup that didn't carry `.git`, leaving only the markdown. The entire `phase0/` code tree, `.venv`, `data/`, and old `.gitignore` did **not** survive. Findings are intact (this log, EXPERIMENTS, STUDYLIST); the code that produced them was lost. (2) Re-established git and pushed to a **private GitHub remote** as the durable second backup layer — closes the open question from the scaffolding session.
 
-- **Backup:** `git init -b main` + new `.gitignore` (data/, *.nc, .venv/, graphify-out/, .cdsapirc); initial commit; `gh repo create bowg --private --source=. --push` → **github.com/nawafalrumaihi/bowg** (private). `origin/main` tracking, tree clean. See new DECISIONS entry.
+- **Backup:** `git init -b main` + new `.gitignore` (data/, *.nc, .venv/, .cdsapirc); initial commit; `gh repo create bowg --private --source=. --push` → **github.com/nawafalrumaihi/bowg** (private). `origin/main` tracking, tree clean. See new DECISIONS entry.
 - **Spine rebuilt (E03 reproduced):** recreated `.venv` (py3.11; 3.14 still lacks wheels) with `xarray 2026.4.0 / zarr 3.1.6 / gcsfs / cdsapi / netCDF4`. Reconstructed `phase0/verify_arco_era5.py` from EXPERIMENTS.md E03 and ran it: ARCO-ERA5 opened anonymously in 5.9 s (273 vars), Bahrain cell (26.00 N, 50.50 E) peak **36.06 °C** for 15–22 Jul 2023 — matches the recorded 36.1 °C. The chosen ingestion path is verified working again.
 
 **Reality check for next session:** only `verify_arco_era5.py` has been reconstructed. The other phase0 scripts (E01–E10) are still missing and must be rebuilt from EXPERIMENTS.md before those results are reproducible. `~/.cdsapirc` is also gone — anything using `cdsapi` (E02, E05) needs the CDS token re-set + licences re-accepted; ARCO-based work (E03, E04) needs neither.
@@ -157,6 +155,7 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 
 **Honesty anchor for E12:** with only OBBI we can validate *temporally*, not at the ungauged interior — interior output is uncertainty-quantified estimate, not verified truth. Aggregate cross-check available: predicted field averaged over Bahrain vs the national monthly mean (E10).
 
+**Housekeeping:** working tree clean. Env: `.venv` (py3.11) with cdsapi/xarray/zarr/netCDF4/gcsfs; `~/.cdsapirc` set; ERA5 + ERA5-Land licences accepted.
 
 ---
 
@@ -210,6 +209,7 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 ## 2026-05-22 — Diurnal bias curve + STUDYLIST.md established
 
 - `phase0/diurnal_bias.py`: 24-hour bias climatology at OBBI. ERA5 cool-bias swings from ~0 at dawn (+0.2 C at 5h local — actually *warmer*) to **−6.2 C at 2 p.m.**, a **6.4 C diurnal swing**. ERA5's cell sits ~flat at 33.8–34.4 C all day (ocean-like, no diurnal cycle) while the station swings 34.6→40.6 C. **The bias is missing diurnal amplitude, not an offset** → correction must be time-of-day aware. Confirms the QGIS-spotted dawn flip.
+- New living doc: `STUDYLIST.md` — numbered curriculum (S1–S23) of concepts hit so far, with "dig deeper" pointers. Appended every session; items referenced by ID. Linked from README.
 - Findings doc gained "Finding 5"; README doc-map updated.
 
 **Next:** Phase 1 build, or continue exploration (AERONET dust thread / first real bias-correction experiment). Maintain STUDYLIST.md going forward.
@@ -223,6 +223,7 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 - **Limits (honest):** per-station only (calibrates ERA5 *at OBBI*, not the island interior); ~1.2 C residual = day-to-day synoptic variability a climatological lookup can't capture.
 - STUDYLIST gained section J (S24–S28): leakage, baselines, this result, spatial generalization (leave-one-station-out), feature-based downscaling.
 
+**Direction:** move toward feature-based correction that learns *patterns* from covariates (dewpoint, wind, season, distance-to-coast) to capture the synoptic residual, and pull Bahrain Open Data station obs for *spatial* ground truth — the real path to "solving the Bahraini cell." Validate via temporal + leave-one-station-out holdout (no leakage).
 
 ---
 
@@ -243,7 +244,7 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 - `phase0/survey_bahrain_opendata.py` + `phase0/survey_bahrain_weather_detail.py`. Scanned 493 datasets on data.gov.bh (OpenDataSoft API).
 - **Result:** temperature/humidity/wind/rainfall are **national monthly aggregates only** (no station field; temp 2011–2025). Per-station data is **air-quality only** — 5–7 located SCE stations (Asker, Awali, Bahrain Fort, Gallali, Sitra, Central Store, Hidd) reporting pollutants, annual/monthly means, **no temperature**.
 - **Verdict:** open portal adds **no spatial temperature anchors**; hourly air temp still effectively OBBI-only. Bahrain is under-instrumented in *open* temperature data — itself a finding.
-- **Leads:** (1) SCE AQ stations likely log met internally → targeted request could unlock spatial temp at 5–7 points (the moat relationship, now specific); (2) E10b: check Iowa Mesonet for more BH METAR stations; (3) satellite thermal (E11) priority up. National monthly temp = aggregate cross-check.
+- **Leads:** (1) SCE AQ stations likely log met internally → targeted request could unlock spatial temp at 5–7 points (the moat, now specific); (2) E10b: check Iowa Mesonet for more BH METAR stations; (3) satellite thermal (E11) priority up. National monthly temp = aggregate cross-check.
 
 **Next:** E10b (extra METAR stations, cheap) → E11 (satellite thermal) → E12 (fusion). Or open the SCE met-data request (institutional, slower). See [[EXPERIMENTS]].
 
@@ -258,7 +259,9 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 
 ## 2026-05-22 — Scaffolded project folder
 
-- Pre-existing in folder: `Bahrain-Open-Weather-Gateway.md`, `BOWG.md`, `BOWG-Study-Roadmap.md`, `research/earth-nullschool-reference.md`. All preserved.
+- Project folder created with the original blueprint and planning notes.
+- Added: `README.md`, `CLAUDE.md`, `DECISIONS.md`, `LOG.md`, `.gitignore`.
+- `git init` + initial commit (git as a secondary, local backup layer).
 - No code, no dependencies, no Phase 0 work yet.
 
 **Next:** Phase 0 — pull one ERA5 file end-to-end via `cdsapi`, open in xarray, sanity-check values for Bahrain on a known hot day. Not started.
@@ -267,3 +270,4 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 - Copernicus CDS account: exists already, or need to create?
 - First variable: 2m temperature is the safe default — confirm.
 - Bahrain-specific sources: has anyone contacted Bahrain Met Service yet, or start cold?
+- Second backup layer beyond local git: a GitHub remote?

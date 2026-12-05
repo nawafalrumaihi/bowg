@@ -17,4 +17,9 @@ phase1/cache/
 # Secrets (CDS API token normally lives in ~/.cdsapirc; guard against a local copy)
 .cdsapirc
 
+# Local tool caches
 graphify-out/
+
+# Personal / local-only notes (never published)
+private/
+CLAUDE.local.md

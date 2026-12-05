@@ -12,6 +12,7 @@
 
 ## Why This Matters for BOWG
 
+This video is a tutorial on using [Earth Null School](https://earth.nullschool.net) — the real-time global weather visualization tool. The vision for BOWG includes building a **Bahrain-specific mini Earth Null School** — an interactive weather visualization platform focused on the Gulf region.
 
 ## Key Takeaways (to fill after watching)
 

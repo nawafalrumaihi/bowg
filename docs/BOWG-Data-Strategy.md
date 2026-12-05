@@ -5,6 +5,7 @@ for a solo builder — and how the project itself becomes worth collaborating wi
 
 Context: Bahrain's local observation data (the "moat") is the project's biggest
 asset and its hardest dependency. The Supreme Council for Environment (SCE) — a
+semi-government scientific-reporting body — holds
 spatially-resolved station data ([[EXPERIMENTS]] E10: 5–7 located air-quality
 stations likely logging temperature/RH/wind internally) but gatekeeps it. This doc
 is the realistic plan for not being blocked by that.
@@ -24,6 +25,7 @@ Why models-first wins for a solo project:
 - **It's where the momentum is.** E01–E10 already built a credible, honest evidence
   chain (measured 8 °C gap, validated corrections, a decisive negative result).
 - **It's the credibility that earns collaboration.** A working, rigorous product is
+  a far better argument to SCE than any request — see "SCE collaboration" below.
 
 ---
 
@@ -49,9 +51,11 @@ and residual work ([[EXPERIMENTS]] E07–E09).
 
 ---
 
+## SCE collaboration (the realistic route to the moat)
 
+A collaborative conversation with SCE — not a cold data request or a leverage play —
 is the realistic path to the station data. When that conversation happens, make it
-easy and prestigious to say yes:
+easy and worthwhile to say yes:
 
 - **Credit loudly** — their logo, attribution, "in partnership with SCE."
 - **Offer reciprocity** — give something back: a QC / anomaly-detection tool for
@@ -63,13 +67,14 @@ easy and prestigious to say yes:
 - **Lead with honesty** — for a scientific body, BOWG's uncertainty-quantified,
   reproducible, no-overclaim ethos *is* the credibility. The honesty is the pitch.
 
-The product comes first; the relationship makes it definitive.
+The product comes first; collaboration makes it definitive.
 
 ---
 
 ## Routes around the front door
 
-  often gets data-sharing access the public can't; doubles as credibility.
+- **Academic channel** — university partners (e.g. University of Bahrain) often get
+  data-sharing access the public can't; doubles as credibility.
 - **WMO / GTS** — Bahrain Met is a WMO member; some obs already flow internationally
   (that's how OBBI reaches Iowa Mesonet). Map what's already escaping the gate.
 - **Published aggregates** — Met Directorate monthly climate PDFs are public; a free
@@ -93,7 +98,8 @@ current plan. Models first.
 ## The play, in one line
 
 Build the open-data + satellite fusion to a credible, honest, uncertainty-quantified
-state — models first, no permission needed — and let that working product, plus the
+state — models first, no permission needed — and let that working product, plus a
+collaborative route to SCE, be what opens the door to the moat.
 
 ---
 

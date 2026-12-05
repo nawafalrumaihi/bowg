@@ -97,7 +97,6 @@ To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min;
 - [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md) · [`docs/BOWG-Data-Strategy.md`](docs/BOWG-Data-Strategy.md): why it exists, and the data strategy.
 - [`docs/STUDYLIST.md`](docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
 - [`docs/RELATED-WORK.md`](docs/RELATED-WORK.md): published research and datasets on the same problem, and how BOWG relates to each.
-- [`docs/archive/`](docs/archive/): earlier planning documents, kept for history.
 
 ## Roadmap
 

@@ -66,6 +66,7 @@ First sliver of the Earth Nullschool *experience* — but read-out before map.
 Move correction beyond OBBI to the island interior — the actual research core and
 the thing nobody else has.
 
+- Spatial anchors: SCE met-data request (collaboration route), additional METAR
   (E10b), and satellite thermal (E11 → E12 fusion: ERA5 + stations + satellite).
 - Enables leave-one-station-out validation and an uncertainty-quantified interior
   field — not just a single corrected point.
