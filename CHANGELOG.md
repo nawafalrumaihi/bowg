@@ -10,7 +10,7 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 - `CITATION.cff` reference type; ERA5 licence updated to CC BY 4.0; stale and superseded documents marked as historical; experiment log summary brought up to E23; wiki-style links converted to Markdown links.
 
 ### Added
-- Landing page: how to cite, a contact address (hello@bowg.dev), link-preview metadata and image (`/og.png`), favicon.
+- Landing page: how to cite, a contact link (GitHub issues), link-preview metadata and image (`/og.png`), favicon.
 - `docs/DATA-AVAILABILITY.md`: what open data exists for Bahrain and how to contribute data.
 
 ### Added

@@ -25,4 +25,4 @@ Open thermal satellite data (Landsat ~100 m, ECOSTRESS ~70 m, Sentinel-3 / MODIS
 
 ## How to help
 
-If you hold, or know of, weather station data for Bahrain that can be shared openly (even a few summers from one site), BOWG would welcome a collaboration: the data would be credited in full, in [`CREDITS.md`](../CREDITS.md) and wherever results based on it appear. Open an issue on GitHub or email hello@bowg.dev.
+If you hold, or know of, weather station data for Bahrain that can be shared openly (even a few summers from one site), BOWG would welcome a collaboration: the data would be credited in full, in [`CREDITS.md`](../CREDITS.md) and wherever results based on it appear. Open an issue on GitHub.
