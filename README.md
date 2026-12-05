@@ -1,4 +1,4 @@
-# BOWG — Bahrain Open Weather Gateway
+# Bahrain Open Weather Gateway
 
 **Open, reality-corrected weather data for Bahrain.** Global weather models see Bahrain as mostly sea, so they read its summer afternoons several degrees too cool. BOWG corrects the global numbers against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
 
