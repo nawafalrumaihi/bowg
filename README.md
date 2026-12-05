@@ -60,6 +60,13 @@ That afternoon was one of the hottest of the summer, and the corrected 39 °C is
 - **0.25° is the floor.** BOWG corrects the cell toward airport reality; it doesn't resolve neighbourhood-scale differences inside Bahrain.
 - **Reanalysis, not forecast.** Data runs up to ~6 days behind real time (preliminary ERA5T), and is final after ~2–3 months. Each response says which.
 
+## Why this exists
+
+BOWG started with a mismatch. When I downloaded ERA5 reanalysis data for Bahrain, the summer temperatures were several degrees cooler than what anyone living here experiences. Working out why led me into reanalysis as a spatial science: how global models divide the Earth into grid cells, and what happens to a small island when its cells are mostly sea.
+
+BOWG is the result: an open, documented account of where global data goes wrong for Bahrain and how much of that can be corrected, with the evidence and the failures kept in plain view. The aim is that the next student, researcher or engineer in Bahrain can start from here instead of from scratch.
+
+
 ## Repository
 
 | Path | What |
@@ -89,6 +96,7 @@ To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min;
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): where this is going.
 - [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md) · [`docs/BOWG-Data-Strategy.md`](docs/BOWG-Data-Strategy.md): why it exists, and the data strategy.
 - [`docs/STUDYLIST.md`](docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
+- [`docs/RELATED-WORK.md`](docs/RELATED-WORK.md): published research and datasets on the same problem, and how BOWG relates to each.
 - [`docs/archive/`](docs/archive/): earlier planning documents, kept for history.
 
 ## Roadmap
