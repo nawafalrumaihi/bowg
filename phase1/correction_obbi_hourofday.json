@@ -153,5 +153,5 @@
     }
   },
   "uncertainty_rmse_C": 1.349,
-  "honesty_note": "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air temperature using a climatological hour-of-day offset learned at OBBI from summer (JJA) data only. Validated temporally AT OBBI's cell only; the mean leave-one-year-out RMSE is the stated uncertainty there. hot_tail_bias_C is measured on the hottest OBSERVED hours, so it is pessimistic by construction; on the hours the model predicts hottest it is within ~0.3 C (E16). Applied to the other Bahrain cells as an unvalidated transfer: likely better than raw, but less certain inland and with no measured error (E09)."
+  "honesty_note": "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air temperature using a climatological hour-of-day offset learned at OBBI from summer (JJA) data only. Validated temporally AT OBBI's cell only; the mean leave-one-year-out RMSE is the stated uncertainty there. hot_tail_bias_C is measured on the hottest OBSERVED hours, so it is pessimistic by construction; on the hours the model predicts hottest it is within ~0.3 C (E16). Applied to the other Bahrain cells as an unvalidated transfer with no measured error. In regional tests (E14) transfer halved the error at Dhahran but doubled it at Doha, so it is not guaranteed to beat raw."
 }

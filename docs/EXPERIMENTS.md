@@ -151,9 +151,16 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_hot_tail`
 - **Caveats:** OBBI METAR temps are whole degrees, so p95 gaps move in ~1 °C steps per year; the 10-year means are smoother. QM per hour uses ~830 training values per hour.
 
-## Planned (not yet run)
+## E14 — Regional transfer test (does OBBI's correction work elsewhere?)            (2026-12-05)
+- **Question:** BOWG applies OBBI's offsets to 5 Bahrain cells without ground truth. How much error does that act pick up at stations that *do* have thermometers?
+- **Predictions (recorded before the result):** maintainer: at Dhahran it **hurts**, "since the geography is different". Claude: hurts at Dhahran, overheating afternoons (its cell is 50% land vs OBBI's 11%), possibly no better than raw.
+- **Method:** `phase1/experiment_transfer.py`. Stations OEDR (Dhahran, cell 26.25/50.25, 50% land) and OTHH (Doha Hamad, cell 25.25/51.50, 57% land), JJA 2016–2025, leave-one-year-out. Per station: raw ERA5; **transfer** (OBBI's offsets, trained without the test year); **local** (the station's own offsets). Station QC: obs > 6 °C from their 5-hour median dropped (OEDR 17, OTHH 1, OBBI 1).
+- **Result (RMSE °C, mean of 10 held-out summers):** OEDR raw 3.33 → **transfer 1.68** → local 1.33 (penalty +0.36). OTHH raw 1.70 → **transfer 3.53** → local 1.36 (penalty +2.17); at Doha, OBBI's offsets overheat 11:00–16:00 local by +5 to +6 °C.
+- **Verdict:** both predictions **wrong** for Dhahran: transfer halves its error. At Doha transfer doubles the error vs doing nothing. **Land fraction again fails to predict the bias** (second time after E13): Dhahran's 50%-land cell is as cool-biased as OBBI's; Doha's 57% cell is nearly unbiased. What does predict it is unknown (sea breeze, station siting, model land surface are candidates). Consequence: a transferred correction can halve or double the error, and we can't yet tell which in advance. The API's "likely better than raw" claim for the 5 Bahrain transfer cells was **removed**.
+- **Reproduce:** pull ERA5 + METAR for both stations (see the script's docstring), then `.venv/bin/python -m phase1.experiment_transfer`
+- **Caveats:** two analogue stations only, neither in Bahrain. Bahrain's transfer cells are ≤30 km from OBBI, closer than either.
 
-**E14 — Regional transfer test (leave-one-station-out).** Question: how much error does a correction pick up when moved to a place it wasn't trained on? Archived METAR near Bahrain (Iowa Mesonet, checked 2026-12-03), with ERA5 land fraction of each station's cell: OBBI 11%, OEDR Dhahran 50%, OTBD/OTHH Doha 57%, OEJB Jubail 79%, OEDF Dammam / OEAH Al-Ahsa / QIR Al Udeid 100%. Not Bahrain ground truth — but the only way to put a measured error on the "transferred" Bahrain cells, and a land-fraction gradient to learn from. Caveat: Saudi/Qatari cells are far more land than Bahrain's; Dhahran and Doha are the closest analogues.
+## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
 than OBBI (e.g. Sakhir / other airfields)? Cheap query; each adds a free hourly anchor.

@@ -146,8 +146,9 @@ def point(
                       "out-of-sample — uncertainty is the stated RMSE"
                       if at_calibration else
                       "calibrated at OBBI, transferred to this Bahrain cell "
-                      "unvalidated — likely better than raw, less certain inland, "
-                      "error not measured"),
+                      "unvalidated — error not measured here. In regional tests "
+                      "(E14) a transferred correction halved the error at one "
+                      "station and doubled it at another; compare with raw_C."),
         }
     else:
         result["corrected_C"] = None

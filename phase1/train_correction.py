@@ -116,8 +116,9 @@ def main() -> None:
             "hot_tail_bias_C is measured on the hottest OBSERVED hours, so it is "
             "pessimistic by construction; on the hours the model predicts hottest "
             "it is within ~0.3 C (E16). Applied to the other Bahrain cells as an "
-            "unvalidated transfer: likely better than raw, but less certain inland "
-            "and with no measured error (E09)."
+            "unvalidated transfer with no measured error. In regional tests (E14) "
+            "transfer halved the error at Dhahran but doubled it at Doha, so it "
+            "is not guaranteed to beat raw."
         ),
     }
     OUT.write_text(json.dumps(model, indent=2))

@@ -4,6 +4,17 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E14: transfer can halve or double the error
+
+- Regional leave-one-station-out (`phase1/experiment_transfer.py`): OBBI's correction at **Dhahran** 3.33 → 1.68 °C (helps; local would be 1.33). At **Doha** 1.70 → 3.53 °C (hurts; +5–6 °C midday overheat).
+- Maintainer predicted "hurts at Dhahran"; so did Claude. Both wrong there, right in spirit at Doha.
+- Land fraction failed as a bias predictor for the second time (E13, E14).
+- **Honesty fix:** removed "likely better than raw" from the API scope text and the model's honesty note for the 5 Bahrain transfer cells; they now cite E14's halve-or-double result. Smoke test green.
+
+**Next:** find what *does* predict the ERA5 bias at a station (candidates: sea breeze timing, station siting, ERA5's own land surface fields); more Gulf stations would help. Also still pending: benchmark vs Open-Meteo; a time-series-chunked ERA5 source before larger pulls.
+
+---
+
 ## 2026-12-05 — Repo made visitor-friendly; E14 data pulled; why ARCO pulls are slow
 
 - **Repo:** MIT + CC BY 4.0, `CITATION.cff`, docs moved to `docs/` (+ `docs/archive/`), README rewritten for visitors with a real `/point` example, CLAUDE.md updated (the "no code exists" text was stale). See DECISIONS 2026-12-05.
