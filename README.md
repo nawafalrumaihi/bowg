@@ -66,7 +66,6 @@ BOWG started with a mismatch. When I downloaded ERA5 reanalysis data for Bahrain
 
 BOWG is the result: an open, documented account of where global data goes wrong for Bahrain and how much of that can be corrected, with the evidence and the failures kept in plain view. The aim is that the next student, researcher or engineer in Bahrain can start from here instead of from scratch.
 
-
 ## Repository
 
 | Path | What |
