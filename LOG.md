@@ -4,6 +4,18 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E16: the hot tail was mostly a metric artifact
+
+- `phase1/experiment_hot_tail.py`: mean bias vs per-hour quantile mapping, 10 summers LOYO, three hot-tail metrics.
+- QM RMSE **1.51 vs 1.35**, worse every year (maintainer predicted lower — wrong). QM matches the p95 (−0.04 vs −0.77) but runs +1.6 °C hot on its predicted-hot hours.
+- Key finding: on the hours the **current** model calls hottest it's within **+0.26 °C**. E15's −2.25 °C came from selecting hours by observed extremes (outcome conditioning). E15 verdict retracted; README and model honesty note corrected.
+- Rule of thumb now on record: mean bias for point values, QM for distribution products (e.g. hours above 45 °C).
+- Shipped model unchanged.
+
+**Next:** E14 regional stations (measure transfer error for the 5 unvalidated Bahrain cells); still pending: benchmark vs Open-Meteo, Zenodo-before-VPS.
+
+---
+
 ## 2026-12-03 — Domain bug fixed; regional stations found
 
 - **Domain fix (DECISIONS 2026-12-03, E13):** retrained on OBBI's own cell 26.25/50.75 → test RMSE **1.25 °C** (was 1.44). `/point` now corrects all 6 Bahrain cells; only OBBI's cell claims an RMSE, the rest are labelled unvalidated transfer. Smoke test extended (OBBI, Manama, Riffa, Doha, Paris) and green.

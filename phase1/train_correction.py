@@ -112,9 +112,10 @@ def main() -> None:
             "Corrects the sea-smeared ERA5 0.25 deg cell toward true Bahrain air "
             "temperature using a climatological hour-of-day offset learned at OBBI "
             "from summer (JJA) data only. Validated temporally AT OBBI's cell only; "
-            "the mean leave-one-year-out RMSE is the stated uncertainty there. A "
-            "mean-bias correction under-corrects the hottest hours (see "
-            "hot_tail_bias_C). Applied to the other Bahrain cells as an "
+            "the mean leave-one-year-out RMSE is the stated uncertainty there. "
+            "hot_tail_bias_C is measured on the hottest OBSERVED hours, so it is "
+            "pessimistic by construction; on the hours the model predicts hottest "
+            "it is within ~0.3 C (E16). Applied to the other Bahrain cells as an "
             "unvalidated transfer: likely better than raw, but less certain inland "
             "and with no measured error (E09)."
         ),

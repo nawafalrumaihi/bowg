@@ -138,9 +138,18 @@ gitignored; scripts + this log are the durable record.
 - **Prediction (recorded before the result):** hot tail does *not* shrink — more years of the same mean-bias method can't fix a structural flaw. Maintainer: no separate guess.
 - **Method:** `phase1/_pull_training_era5.py` + `phase0/fetch_obbi_metar.py` (per-summer caches, JJA 2016–2025) + `phase1/train_correction.py`. 22,070 paired hours. Leave-one-year-out: train on 9 summers, test on the 10th, ×10. Hot tail = test hours with OBBI ≥ its 95th percentile. Shipped model trained on all 10.
 - **Result:** hour-of-day RMSE **1.35 °C mean, range 1.24–1.56** (raw 3.19, flat 2.23). Hot-tail bias **−2.25 °C mean, −1.6 to −2.9, negative every year**. Offsets stable (−5.14 .. −0.11 vs −5.25 .. −0.29 from 2 summers). 2023 test with 9 training summers: 1.24 vs 1.25 with 1 — more training data did not lower the error.
-- **Verdict:** the 1.25 °C headline (E13) was a good year, not the typical one; the honest figure is ~1.35 °C, ±0.15 by year. More data buys *stable offsets*, not lower error — the residual is day-to-day weather a climatology can't see (E09 again). Hot-tail prediction confirmed: a consistent ~2 °C cool miss on the hottest hours, every year → needs a different method (quantile mapping, or features of the hot day), not more of the same.
+- **Verdict:** the 1.25 °C headline (E13) was a good year, not the typical one; the honest figure is ~1.35 °C, ±0.15 by year. More data buys *stable offsets*, not lower error — the residual is day-to-day weather a climatology can't see (E09 again). Hot-tail prediction confirmed: a consistent ~2 °C cool miss on the hottest hours, every year → needs a different method (quantile mapping, or features of the hot day), not more of the same. **[Retracted by E16: the miss is mostly outcome conditioning; on predicted-hot hours the model is within +0.26 °C.]**
 - **Reproduce:** `.venv/bin/python phase1/_pull_training_era5.py && .venv/bin/python phase0/fetch_obbi_metar.py && .venv/bin/python phase1/train_correction.py`
 - **Caveats:** JJA only (API now refuses to correct other months). 2016 OBBI reports hourly, later years half-hourly; snapped to hourly either way.
+
+## E16 — Hot tail: mean bias vs quantile mapping            (2026-12-05)
+- **Question:** does per-hour quantile mapping (QM) fix E15's −2.25 °C hot-tail under-correction, and at what cost?
+- **Predictions (recorded before the result):** maintainer: QM *lowers* overall RMSE. Claude: QM raises RMSE slightly, closes the distribution gap, and the observed-hot-hours bias stays clearly negative for both methods (outcome conditioning).
+- **Method:** `phase1/experiment_hot_tail.py`. Same 10 summers, leave-one-year-out. Three hot-tail metrics, because selecting hours by the *observed* extreme biases any predictor cool: bias on obs-top-5% hours, bias on predicted-top-5% hours, and p95(corrected) − p95(obs).
+- **Result (mean of 10 held-out summers):** RMSE mean 1.35 vs **QM 1.51 (worse every year)**. Obs-hot bias −2.25 vs −1.80. **Pred-hot bias +0.26 vs +1.57.** p95 gap −0.77 vs **−0.04**.
+- **Verdict:** maintainer's prediction wrong; Claude's right. More important: **E15's "hot tail" was mostly a metric artifact** — when the mean model predicts its hottest hours it is within +0.26 °C; the −2.25 comes from conditioning on observed extremes (the unpredictable kick). QM matches the distribution but over-forecasts heat by 1.6 °C when it predicts it (false alarms). **Keep mean bias for point values; QM is the right tool for distribution products** (e.g. hours above 45 °C per summer). E15's verdict "needs a different method" is retracted.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_hot_tail`
+- **Caveats:** OBBI METAR temps are whole degrees, so p95 gaps move in ~1 °C steps per year; the 10-year means are smoother. QM per hour uses ~830 training values per hour.
 
 ## Planned (not yet run)
 
