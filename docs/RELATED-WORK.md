@@ -44,7 +44,7 @@ Summaries marked *AI-read* were produced by an AI reading agent on 2026-12-05. C
 
 ## Not yet read
 
-- **Surface heat fluxes over the northern Arabian Gulf and the northern Red Sea: ERA5 and MERRA-2** (Atmosphere, 2019). Evaluates ERA5's energy budget over the Gulf; summer errors mainly in latent heat and wind. Relevant to E18. <https://doi.org/10.3390/atmos10090504>
+- **Surface heat fluxes over the northern Arabian Gulf and the northern Red Sea: ERA5 and MERRA-2** (Atmosphere, 2019). Evaluates ERA5's energy budget over the Gulf; summer errors mainly in latent heat and wind. Relevant to E18, which found ERA5's latent heat dominates OBBI's box. <https://doi.org/10.3390/atmos10090504>
 - **Dasari et al. (2022). High-resolution climate characteristics of the Arabian Gulf based on a validated regional reanalysis.** Meteorological Applications. A finer-grid regional reanalysis; reports ~3 °C night-time errors over Kuwait and Doha in summer. <https://rmets.onlinelibrary.wiley.com/doi/10.1002/met.2102>
-- **Error in ERA5 2m temperature identified using GraphCast** (2026, arXiv). A recurring ERA5 error caused by assimilating station reports whose times don't line up with the model. Relevant to report timing (E18). <https://arxiv.org/abs/2601.04701>
+- **Error in ERA5 2m temperature identified using GraphCast** (2026, arXiv). A recurring ERA5 error caused by assimilating station reports whose times don't line up with the model. E18 found BOWG's stations all report on the hour, so this mechanism doesn't affect our pairing; it could still affect ERA5 itself. <https://arxiv.org/abs/2601.04701>
 - **WeatherReal: a benchmark based on in-situ observations for evaluating weather models** (arXiv). Finds ERA5 under-represents daily temperature variability. <https://arxiv.org/pdf/2409.09371>

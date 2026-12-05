@@ -169,6 +169,22 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_diurnal_decomp`
 - **Caveats:** urban heat shows most at night; an annual afternoon mean is a weak test of it.
 
+## E18 — Why does ERA5's Doha box run hotter? Land description, energy budget, dewpoint, timing            (2026-12-05)
+- **Question:** E17 found ERA5's Doha box runs 2 °C hotter on summer afternoons than Dhahran's (similar land fraction) and 6 °C hotter than OBBI's. Why?
+- **Predictions (recorded before the result):** both: ERA5 gives Doha **drier soil**, so more energy heats the air. Maintainer added: check **dewpoint**, which "may explain things differently", and check whether report **timing** differs between stations.
+- **Method:** `phase1/experiment_land_surface.py`. JJA 2023, 4 afternoon + 4 night hours/day, all three cells read from the same ERA5 chunks. Static fields, soil water layer 1, sensible and latent heat flux (hourly accumulations converted to upward W/m²), 10 m wind, 2 m dewpoint; station dewpoint and report minutes from raw METAR.
+- **Result:**
+  - Soil water ≈ 0 in all three cells (0.000–0.004 m³/m³). ERA5 soil type: OBBI and Dhahran "none/water", Doha "medium-fine". Vegetation 0 everywhere.
+  - Afternoon sensible / latent heat (W/m²): **OBBI −7 / 161; Dhahran 94 / 108; Doha 140 / 64**. Bowen ratio ~0 / 0.9 / 2.2.
+  - Afternoon dewpoint, ERA5 vs station (°C): **OBBI 26.8 vs 20.6; Dhahran 21.6 vs 9.9; Doha 20.2 vs 21.2**. Night: 27.0 vs 22.7; 22.6 vs 16.3; 23.4 vs 21.3.
+  - Report minutes: OBBI :00 and :30 (50/50); Dhahran and Doha :00 only.
+- **Verdict:**
+  - **Drier soil: wrong** (soil is ~0 everywhere). The mechanism behind it holds: Doha's box sends most energy into heating air (Bowen 2.2), OBBI's box behaves as pure sea (sensible heat slightly negative; its 11% land contributes nothing visible), Dhahran sits between. Effective "landness" differs far more than land fraction (57% vs 50%) suggests. Candidate explanation, **not tested**: classification blurred by regridding from ERA5's native grid to ARCO's 0.25°.
+  - **Dewpoint (maintainer's idea): the key result.** The humidity error tracks the temperature error: where ERA5 is too cool it is also far too humid (OBBI +6 °C, Dhahran +12 °C dewpoint); where temperature is right, humidity is right (Doha). ERA5 places a **marine air mass** over these coastal land stations. Dhahran's good temperature transfer (E14) would **not** hold for humidity.
+  - **Timing: ruled out.** Every station reports on the hour, so snapping adds no offset.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_land_surface`
+- **Caveats:** one summer; ERA5 fluxes are box averages, so the sea part of each box dominates its latent heat; ARCO's 0.25° fields are regridded, so static fields may be interpolated.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more

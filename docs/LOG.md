@@ -4,6 +4,16 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E18: wrong air mass; literature check; README origin
+
+- **E18:** ERA5 soil is ~dry in all three cells, so "drier soil at Doha" is wrong. The energy split explains the hot Doha box: Bowen ratio ~0 at OBBI's box (behaves as pure sea), 0.9 at Dhahran, 2.2 at Doha. Maintainer's dewpoint check: ERA5 is 6 °C (OBBI) and 12 °C (Dhahran) too humid where it is too cool, and right at Doha where temperature is right. ERA5 puts marine air over these coastal land stations. Report timing ruled out.
+- **Literature:** `docs/RELATED-WORK.md` added. Carniel et al. 2026 (Science Advances) independently finds ERA5 misses Gulf coastal humid heat by >4 °C. SCOPE-ERA5 is the closest prior art (daily, global, restricted, non-commercial; OBBI coverage unconfirmed). Ullah et al. 2024 reports coastal *warm* bias (abstract only), consistent with "coastal error depends on site".
+- README gained a "Why this exists" note from the maintainer.
+
+**Next:** (1) check the regridding hypothesis (does ERA5's native grid classify Bahrain's cells as sea?); (2) dewpoint correction at OBBI, the prerequisite for any heat index; (3) still pending: benchmark vs Open-Meteo.
+
+---
+
 ## 2026-12-05 — E17: Doha's difference is on the model side; Dhahran was a coincidence
 
 - Mean summer day per station: OBBI and Doha thermometers read the same afternoons (~39 °C), but ERA5's Doha box runs 6 °C hotter than OBBI's. The failure is on the model side, as the maintainer predicted. Dhahran: box +4 and thermometer +4 vs OBBI, so they cancel; E14's good transfer there was luck.
