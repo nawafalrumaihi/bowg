@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOWG: Bahrain Open Weather Gateway</title>
+<meta name="description" content="Global weather data reads Bahrain's summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer, and says how far to trust the result.">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d2329; --muted: #5b6670; --line: #e3e0d8; --card: #ffffff;
+    --raw: #6b8fb5; --bowg: #c2502b; --obs: #2f6e4f; --warn-bg: #fff6e5; --warn: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181c; --fg: #e8e6e1; --muted: #9aa4ad; --line: #2b3138; --card: #1b2026;
+            --raw: #8fb0d3; --bowg: #ec7a52; --obs: #6fbf93; --warn-bg: #2a2416; --warn: #e5b45a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.2rem; margin: 36px 0 10px; }
+  .tag { color: var(--muted); margin: 0 0 22px; }
+  .hook { font-size: 1.15rem; margin: 0 0 22px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h3 { font-size: .98rem; margin: 0 0 2px; }
+  .card .when { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; }
+  .row .k { color: var(--muted); font-size: .92rem; }
+  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
+  .raw .v { color: var(--raw); } .bowg .v { color: var(--bowg); } .obs .v { color: var(--obs); }
+  .note { font-size: .85rem; color: var(--muted); margin: 10px 0 0; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent;
+           color: var(--fg); border-radius: 7px; padding: 5px 10px; font-size: .85rem; margin-top: 10px; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--bowg); border-color: var(--bowg); color: #fff; padding: 8px 16px; font-size: .95rem; }
+  .stat { display: flex; gap: 28px; flex-wrap: wrap; margin: 6px 0 0; }
+  .stat div { min-width: 150px; }
+  .stat .n { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: .88rem; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end;
+         background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  select, input { width: 100%; font: inherit; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line);
+                  background: var(--bg); color: var(--fg); }
+  #result { margin-top: 14px; }
+  .scope { margin-top: 10px; font-size: .9rem; }
+  .limits { background: var(--warn-bg); border-radius: 10px; padding: 14px 18px; }
+  .limits h2 { margin-top: 0; color: var(--warn); }
+  .limits ul { margin: 0; padding-left: 20px; }
+  a { color: var(--bowg); }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+  .err { color: var(--bowg); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bahrain Open Weather Gateway</h1>
+  <p class="tag">Open, reality-corrected weather data for Bahrain. Research prototype.</p>
+
+  <p class="hook">Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. <strong>BOWG corrects it against a real Bahraini thermometer</strong>, and tells you how far to trust the result.</p>
+
+  <div class="cards" id="examples">
+    <div class="card" data-time="2023-07-19T10:00:00Z">
+      <h3>A typical summer afternoon</h3>
+      <p class="when">19 July 2023, 1 pm, Bahrain International Airport</p>
+      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">35.0 °C</span></div>
+      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">40.2 °C</span></div>
+      <div class="row obs"><span class="k">Thermometer</span><span class="v">40.0 °C</span></div>
+      <button type="button" data-live>Fetch live from ERA5</button>
+    </div>
+    <div class="card" data-time="2023-07-19T13:00:00Z">
+      <h3>One of the hottest hours</h3>
+      <p class="when">19 July 2023, 4 pm, same place</p>
+      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">35.3 °C</span></div>
+      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">39.2 °C</span></div>
+      <div class="row obs"><span class="k">Thermometer</span><span class="v">44.0 °C</span></div>
+      <p class="note">BOWG corrects the typical error at each hour. It can't see that a particular day will be unusually hot.</p>
+      <button type="button" data-live>Fetch live from ERA5</button>
+    </div>
+    <div class="card" data-time="2023-07-19T01:00:00Z">
+      <h3>At night</h3>
+      <p class="when">19 July 2023, 4 am, same place</p>
+      <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v" data-f="raw">33.7 °C</span></div>
+      <div class="row bowg"><span class="k">BOWG</span><span class="v" data-f="corr">34.0 °C</span></div>
+      <div class="row obs"><span class="k">Thermometer</span><span class="v">35.0 °C</span></div>
+      <p class="note">At night the sea and land are closer in temperature, so the global data is nearly right.</p>
+      <button type="button" data-live>Fetch live from ERA5</button>
+    </div>
+  </div>
+
+  <h2>How accurate is it?</h2>
+  <p>Tested at the airport on ten summers (2016–2025), each predicted by a correction trained on the other nine:</p>
+  <div class="stat">
+    <div><div class="n">3.19 °C</div><div class="l">typical error of raw ERA5</div></div>
+    <div><div class="n" style="color:var(--bowg)">1.35 °C</div><div class="l">typical error after BOWG's correction</div></div>
+    <div><div class="n">1.75 °C</div><div class="l">Open-Meteo's historical archive, same hours (2017–2025)</div></div>
+  </div>
+
+  <h2>Try it</h2>
+  <form id="q">
+    <div>
+      <label for="loc">Place</label>
+      <select id="loc">
+        <option value="26.27,50.63">Bahrain International Airport (calibrated)</option>
+        <option value="26.22,50.59">Manama (unvalidated transfer)</option>
+        <option value="26.13,50.55">Riffa (unvalidated transfer)</option>
+        <option value="25.29,51.53">Doha, Qatar (outside BOWG's area)</option>
+      </select>
+    </div>
+    <div>
+      <label for="date">Date</label>
+      <input id="date" type="date" value="2024-08-01" min="1940-01-01">
+    </div>
+    <div>
+      <label for="hour">Time (Bahrain, UTC+3)</label>
+      <select id="hour"></select>
+    </div>
+    <div><button class="primary" type="submit">Get temperature</button></div>
+  </form>
+  <div id="result" aria-live="polite"></div>
+
+  <div class="limits">
+    <h2>Limits, stated plainly</h2>
+    <ul>
+      <li><strong>One thermometer.</strong> Calibrated and validated only at the airport. Elsewhere in Bahrain the correction is applied but its error is unmeasured; outside Bahrain there is none.</li>
+      <li><strong>Summer only.</strong> Trained on June–August. Other months get the raw value.</li>
+      <li><strong>Historical data, not a forecast.</strong> Data runs up to about six days behind real time. Not for safety-critical use or heat warnings.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p><a href="https://github.com/nawafalrumaihi/bowg">Source code, method and all experiments on GitHub</a> · <a href="/docs">API documentation</a> · Raw JSON: <code>/point?lat=…&amp;lon=…&amp;time=…</code></p>
+    <p>ERA5 by ECMWF for the Copernicus Climate Change Service, read through Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information (2016–2026); neither the European Commission nor ECMWF is responsible for any use made of it. Airport observations by Bahrain's Meteorological Directorate, via the Iowa Environmental Mesonet. <a href="https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md">Full credits</a>.</p>
+    <p>Code MIT, docs and data CC BY 4.0. Built by Nawaf Alrumaihi with Claude Code.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  const AIRPORT = { lat: 26.27, lon: 50.63 };
+  const fmt = (v) => (v === null || v === undefined) ? "n/a" : v.toFixed(1) + " °C";
+  const get = (lat, lon, time) =>
+    fetch(`/point?lat=${lat}&lon=${lon}&time=${encodeURIComponent(time)}`)
+      .then(async (r) => { const j = await r.json(); if (!r.ok) throw j; return j; });
+
+  document.querySelectorAll("[data-live]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".card");
+      btn.disabled = true; btn.textContent = "Fetching…";
+      get(AIRPORT.lat, AIRPORT.lon, card.dataset.time).then((r) => {
+        card.querySelector('[data-f="raw"]').textContent = fmt(r.raw_C);
+        card.querySelector('[data-f="corr"]').textContent = fmt(r.corrected_C);
+        btn.textContent = "Fetched live ✓";
+      }).catch(() => { btn.disabled = false; btn.textContent = "Couldn't fetch; try again"; });
+    });
+  });
+
+  const hour = document.getElementById("hour");
+  for (let h = 0; h < 24; h++) {
+    const o = document.createElement("option");
+    o.value = h; o.textContent = String(h).padStart(2, "0") + ":00";
+    if (h === 14) o.selected = true;
+    hour.appendChild(o);
+  }
+
+  const out = document.getElementById("result");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("q").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const [lat, lon] = document.getElementById("loc").value.split(",");
+    const d = document.getElementById("date").value;
+    if (!d) return;
+    const local = new Date(`${d}T${String(hour.value).padStart(2, "0")}:00:00+03:00`);
+    const time = local.toISOString().replace(".000", "");
+    out.innerHTML = "<p>Fetching from ERA5…</p>";
+    get(lat, lon, time).then((r) => {
+      const c = r.correction || {};
+      const unc = c.uncertainty_rmse_C ? ` (typical error ±${c.uncertainty_rmse_C.toFixed(2)} °C)` : "";
+      out.innerHTML = `<div class="card">
+        <div class="row raw"><span class="k">Global data (ERA5)</span><span class="v">${fmt(r.raw_C)}</span></div>
+        <div class="row bowg"><span class="k">BOWG${esc(unc)}</span><span class="v">${fmt(r.corrected_C)}</span></div>
+        <p class="scope">${esc(c.scope || "")}</p>
+        <p class="note">ERA5 grid cell ${r.grid_cell.lat}°N, ${r.grid_cell.lon}°E · ${esc(r.data_tier)} ·
+          <a href="/point?lat=${lat}&lon=${lon}&time=${encodeURIComponent(time)}">raw JSON</a></p></div>`;
+    }).catch((err) => {
+      const msg = (err && err.detail && (err.detail.error || err.detail)) || "Request failed; try again.";
+      out.innerHTML = `<p class="err">${esc(typeof msg === "string" ? msg : JSON.stringify(msg))}</p>`;
+    });
+  });
+})();
+</script>
+</body>
+</html>

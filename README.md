@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml/badge.svg)](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![Docs and data: CC BY 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
 
+**Try it: [bowg.dev](https://bowg.dev)**
+
 **Open, reality-corrected weather data for Bahrain.** Global weather models see Bahrain as mostly sea, so they read its summer afternoons several degrees too cool. BOWG corrects the global numbers against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
 
 > **Status:** early research / working prototype. One variable (2 m air temperature), summer only, one calibration station. Not for safety-critical use.
@@ -38,7 +40,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn phase1.api:app
 ```
 
-Then open <http://127.0.0.1:8000/point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z>, or the interactive docs at <http://127.0.0.1:8000/docs>.
+Then open <http://127.0.0.1:8000/> for the landing page, <http://127.0.0.1:8000/point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z> for the raw API, or the interactive docs at <http://127.0.0.1:8000/docs>. The hosted version is at <https://bowg.dev>.
 
 ```json
 {
@@ -74,7 +76,9 @@ BOWG is the result: an open, documented account of where global data goes wrong 
 
 | Path | What |
 |---|---|
-| `phase1/api.py` | The FastAPI `/point` service |
+| `phase1/api.py` | The FastAPI service: landing page `/`, `/point`, `/info` |
+| `phase1/static/index.html` | The landing page (self-contained, no external assets) |
+| `Dockerfile`, `.gcloudignore` | Container build for Google Cloud Run (only five files are uploaded) |
 | `phase1/train_correction.py` | Trains the correction (leave-one-year-out validation) |
 | `phase1/smoke_test.py` | End-to-end check of the API's behaviour |
 | `phase1/experiment_*.py` | Experiment scripts, one per entry in `docs/EXPERIMENTS.md` |
@@ -111,7 +115,7 @@ Questions about a result, bug reports, new ground-truth data and experiment prop
 
 - [x] **Phase 0:** prove the gap (ERA5 vs OBBI, +8 °C afternoon blind spot)
 - [x] **Phase 1:** corrected `/point` API, validated over 10 summers
-- [ ] **Phase 2:** durability and going public: measured transfer error, hosting, open API docs
+- [ ] **Phase 2:** durability and going public: hosting ✓ ([bowg.dev](https://bowg.dev)), open API docs ✓, measured transfer error
 - [ ] **Phase 3:** a simple public read-out for Bahrain residents
 - [ ] **Phase 4:** more ground truth (more stations, satellite) to correct the island interior
 - [ ] **Phase 5:** forecasts, corrected the same way

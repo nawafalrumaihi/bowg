@@ -79,8 +79,14 @@ class PointApiTest(unittest.TestCase):
     def get(self, **q):
         return self.c.get("/point", params=q)
 
-    def test_root_describes_service(self):
-        r = self.c.get("/").json()
+    def test_landing_page_is_html(self):
+        r = self.c.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/html", r.headers["content-type"])
+        self.assertIn("Bahrain Open Weather Gateway", r.text)
+
+    def test_info_describes_service(self):
+        r = self.c.get("/info").json()
         self.assertIn("availability", r)
         self.assertIn("uncertainty_rmse_C", r)
 

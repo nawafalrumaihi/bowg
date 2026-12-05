@@ -7,18 +7,27 @@ carries both the raw and corrected value plus the honest scope of the correction
 -- the smallest faithful version of the whole BOWG pitch.
 
 Run:  .venv/bin/uvicorn phase1.api:app --reload
-Then: GET /point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z
+Then: open http://127.0.0.1:8000/ (landing page), or
+      GET /point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z
+
+Opening the ARCO store takes a few seconds, so it happens in a background
+thread at startup: the landing page is served immediately, and /point and /info
+wait (up to READY_TIMEOUT_S) until the store is open.
 """
 
 import json
 import pathlib
+import threading
 import numpy as np
 import pandas as pd
 import xarray as xr
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 
 ARCO_URL = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 MODEL_PATH = pathlib.Path(__file__).with_name("correction_obbi_hourofday.json")
+PAGE_PATH = pathlib.Path(__file__).with_name("static") / "index.html"
+READY_TIMEOUT_S = 60
 GRID_RES = 0.25  # ERA5 cell size; within half a cell == same cell
 
 app = FastAPI(
@@ -27,6 +36,7 @@ app = FastAPI(
     version="0.1.0",
 )
 _state: dict = {}
+_ready = threading.Event()
 
 
 def _coverage(attrs: dict) -> dict:
@@ -47,11 +57,28 @@ def _coverage(attrs: dict) -> dict:
     }
 
 
+def _open_store() -> None:
+    try:
+        ds = xr.open_zarr(ARCO_URL, storage_options={"token": "anon"}, chunks=None)
+        _state["cov"] = _coverage(ds.attrs)
+        _state["ds"] = ds
+    finally:
+        _ready.set()
+
+
 @app.on_event("startup")
 def _load() -> None:
-    _state["ds"] = xr.open_zarr(ARCO_URL, storage_options={"token": "anon"}, chunks=None)
-    _state["cov"] = _coverage(_state["ds"].attrs)
     _state["model"] = json.loads(MODEL_PATH.read_text())
+    threading.Thread(target=_open_store, daemon=True).start()
+
+
+def _require_store() -> None:
+    """Block until the ARCO store is open; 503 if it isn't within the timeout."""
+    if "ds" in _state:
+        return
+    _ready.wait(READY_TIMEOUT_S)
+    if "ds" not in _state:
+        raise HTTPException(503, "ERA5 store not available yet; retry shortly.")
 
 
 def _availability() -> dict:
@@ -65,8 +92,14 @@ def _availability() -> dict:
     }
 
 
-@app.get("/")
-def root() -> dict:
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def page() -> str:
+    return PAGE_PATH.read_text()
+
+
+@app.get("/info")
+def info() -> dict:
+    _require_store()
     m = _state["model"]
     return {
         "service": "BOWG /point — reality-corrected ERA5 for Bahrain",
@@ -85,6 +118,7 @@ def point(
     lon: float = Query(..., ge=-180, le=360),
     time: str = Query(..., description="ISO 8601 UTC, e.g. 2023-07-19T13:00:00Z"),
 ) -> dict:
+    _require_store()
     ds, model = _state["ds"], _state["model"]
     try:
         ts = pd.Timestamp(time)

@@ -4,6 +4,15 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — Live at bowg.dev
+
+- Deployed to Google Cloud Run (`us-central1`, next to ARCO-ERA5), max 2 instances, scale to zero, budget alert. Landing page at `/` with three worked examples (including the 4 pm case where BOWG misses by ~5 °C) and a query form. Page loads in < 1 s from Bahrain; first live query after idle ~4 s, then < 0.5 s.
+- `bowg.dev` mapped to the service (Google-managed certificate). The `google-site-verification` TXT record must stay in DNS.
+
+**Next:** station-data requests (interior ground truth); E22 2023–2025 when ERDDAP is back; marine heatwaves (O2).
+
+---
+
 ## 2026-12-05 — Open-source setup, credits, station search
 
 - Repo set up as a public open-source project (PR #1): offline tests + CI, protected `main`, contributing guide, code of conduct, security policy, changelog, v0.1.0 prepared.

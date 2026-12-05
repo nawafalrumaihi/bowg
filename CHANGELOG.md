@@ -4,6 +4,15 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+- Hosted at <https://bowg.dev> (Google Cloud Run, `us-central1`, next to ARCO-ERA5; max 2 instances).
+- Landing page at `/`: three worked examples (raw ERA5, BOWG, thermometer), a query form, the stated limits and credits. Self-contained: no external scripts, fonts or trackers.
+- `Dockerfile` and `.gcloudignore` (upload whitelist: five files).
+
+### Changed
+- Service information moved from `/` to `/info`.
+- The ERA5 store opens in a background thread at startup, so the page is served immediately; `/point` and `/info` wait for it (503 if unavailable after 60 s).
+
 ## [0.1.0] — 2026-12-05
 
 First public release: a research prototype.

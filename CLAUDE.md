@@ -12,6 +12,7 @@ This repository is **public**. Everything committed is published: keep personal 
 - Run `.venv/bin/python -m unittest discover -s tests -v` before opening a pull request; add a test for any API behaviour change.
 - Add notable changes to `CHANGELOG.md` under "Unreleased".
 - Commits use the maintainer's GitHub handle and no-reply email, never a personal address.
+- Deploy: `gcloud run deploy bowg --source . --region us-central1 --allow-unauthenticated --max-instances 2 --min-instances 0 --concurrency 20 --cpu 1 --memory 1Gi --timeout 60 --cpu-boost`, from `main` after a merge. Check `gcloud meta list-files-for-upload .` lists only the five whitelisted files first. Ask the maintainer before any change that could raise costs.
 - Credit everyone: a new data source, paper, dataset or tool gets a `CREDITS.md` entry (verified citation or required licence notice) in the same pull request that first uses it.
 
 ## Project state

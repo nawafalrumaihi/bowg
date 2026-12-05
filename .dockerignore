@@ -1,0 +1,10 @@
+# Build context: only what the container needs (mirrors .gcloudignore).
+*
+!Dockerfile
+!requirements.txt
+!phase1/
+phase1/*
+!phase1/api.py
+!phase1/correction_obbi_hourofday.json
+!phase1/static/
+!phase1/static/**
