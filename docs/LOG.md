@@ -4,6 +4,15 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E22 (marine O1): ERA5 SST matches satellite offshore; MUR treats Bahrain as sea
+
+- First marine experiment. New source: NASA MUR SST via NOAA ERDDAP (DECISIONS 2026-12-05).
+- Offshore, ERA5 SST matches MUR (|bias| ≤ 0.1 °C, r 0.97). MUR has no land mask for Bahrain and reports ~35 °C "sea" over the island, so the nearshore question is unanswered until Bahrain is masked with an independent coastline.
+
+**Next:** (1) coastline mask (needs approval as a data source), rerun E22; (2) fill 2023–2025 when ERDDAP is back; (3) marine heatwaves (O2); (4) SST vs BOWG's daily error (O3).
+
+---
+
 ## 2026-12-05 — E19: BOWG beats Open-Meteo by ~22% at OBBI; privacy cleanup
 
 - **E19:** same hours, JJA 2017–2025 at OBBI: Open-Meteo default 1.75 °C RMSE vs BOWG 1.36. Maintainer predicted Open-Meteo worse (right); Claude predicted match/close (wrong). Open-Meteo's default at OBBI is the ~9 km ECMWF IFS analysis (not ERA5-Land, as DECISIONS 2026-06-23 had it; corrected in place). IFS gets afternoons nearly right but nights ~1.8 °C too cold. README now states the comparison.

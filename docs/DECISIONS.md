@@ -16,6 +16,15 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-05 — Satellite sea-surface temperature (NASA MUR via NOAA ERDDAP) for marine experiments
+
+**Context:** The marine experiments (E22 onward) need an independent, fine-scale measurement of sea-surface temperature around Bahrain to check ERA5's.
+**Decision:** Use the GHRSST MUR L4 analysis (0.01°, daily, 2002–present; JPL/NASA), fetched as NetCDF subsets from NOAA CoastWatch ERDDAP (`jplMURSST41`) with `requests` and read with `xarray`. No new dependency. Experiment-only: nothing served by the API uses it. Only a lat/lon box around Bahrain is sent.
+**Status:** Accepted
+**Consequences:** One more external service the experiments depend on (cached locally, gitignored). MUR is itself an interpolated analysis, not raw satellite pixels: near coasts and under cloud it is partly interpolated, so it is a reference, not ground truth. Credit per its acknowledgement attribute.
+
+---
+
 ## 2026-12-05 — License (MIT + CC BY 4.0) and visitor-facing repo layout
 
 **Context:** The repo is public but had no license, so nobody could legally reuse or fork it, which contradicts the "forkable, citable" goal. The top level held 17 Markdown files, several stale, and a README written for the maintainer and the AI.

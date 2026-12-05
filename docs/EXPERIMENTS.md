@@ -213,6 +213,18 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_ensemble`
 - **Caveats:** one station; IFS available from 2017; Open-Meteo's terms and ECMWF open-data licensing to check before serving.
 
+## E22 (marine O1) — Does ERA5 see Bahrain's coastal sea temperature?            (2026-12-05)
+- **Question:** in summer, is ERA5's sea-surface temperature (SST) around Bahrain warmer, cooler or about the same as the 1 km satellite analysis (NASA MUR)? And what does the 28 km grid blur away nearshore?
+- **Predictions (recorded before the result):** maintainer: **about the same**, "if it's mostly sea around its grid". Claude: cell averages about the same (|bias| < 0.5 °C), since ERA5 takes its SST from a satellite analysis (OSTIA) rather than simulating it; but shallow nearshore water 1–2 °C warmer in MUR than the ERA5 cell it sits in.
+- **Method:** `phase1/experiment_sst_coastal.py`. JJA 2016–2025, daily at 09 UTC. Box 25.6–26.7 N, 50.2–51.0 E. ERA5 SST (ARCO) per 0.25° cell vs MUR averaged over the same cell footprint; MUR pixels split by distance to land.
+- **Result (7 summers, 2016–2022, 644 days; NOAA ERDDAP was down for 2023–2025):**
+  - **Open water:** ERA5 vs MUR over the same cell footprint: bias −0.08 to +0.23 °C, RMSE 0.43–0.53 °C, day-to-day correlation 0.96–0.97 in every cell. Fully offshore cells (26.5–26.75 N): |bias| ≤ 0.08 °C.
+  - **MUR has no land mask for Bahrain.** It reports a "sea" temperature over the island (e.g. Riffa 34.9, Awali 34.9, OBBI 34.4 °C on one July day, ~2 °C above the surrounding sea), while masking Saudi Arabia and Qatar. Only 358 of 8,991 box pixels are land. So MUR's "sea" fraction for Bahrain's cells, the distance-to-land bins, and the cell averages over Bahrain are contaminated; the cells overlapping the island show the largest ERA5–MUR differences (+0.10 to +0.23 °C), possibly from this.
+- **Verdict:** maintainer's prediction (**about the same**) **right for open water**. Claude's cell-average prediction right; Claude's nearshore prediction **untestable as run**, since the land mask is wrong around Bahrain. Finding in its own right: a widely used 1 km SST analysis treats Bahrain as sea, the mirror image of ERA5 treating it as mostly sea for air temperature. Anyone averaging "SST around Bahrain" from MUR mixes in hot land.
+- **Next:** mask Bahrain with an independent coastline (e.g. Natural Earth 10 m land), redo the nearshore analysis, and fill in 2023–2025 when ERDDAP is back.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_sst_coastal`
+- **Caveats:** MUR is an interpolated analysis, smoother than raw satellite pixels near coasts; both datasets are foundation SST (no afternoon skin warming); 09 UTC daily only.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
