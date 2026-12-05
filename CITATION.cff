@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use BOWG or its corrected data, please cite it as below."
-title: "BOWG — Bahrain Open Weather Gateway"
+title: "Bahrain Open Weather Gateway (BOWG)"
+version: "0.1.0"
+date-released: "2026-12-05"
 abstract: >-
   Open, reality-corrected reanalysis temperature for Bahrain: ERA5 2 m
   temperature corrected against station observations at Bahrain International
@@ -8,9 +10,45 @@ abstract: >-
   uncertainty and scope.
 type: software
 authors:
-  - name: "نواف الرميحي (Nawaf Alrumaihi)"
+  - given-names: "Nawaf"
+    family-names: "Alrumaihi"
+    alias: "نواف الرميحي"
 repository-code: "https://github.com/nawafalrumaihi/bowg"
 license: MIT
+references:
+  - type: article
+    title: "The ERA5 global reanalysis"
+    authors:
+      - family-names: Hersbach
+        given-names: Hans
+      - name: "et al."
+    journal: "Quarterly Journal of the Royal Meteorological Society"
+    year: 2020
+    doi: "10.1002/qj.3803"
+  - type: dataset
+    title: "ERA5 hourly data on single levels from 1940 to present"
+    authors:
+      - name: "Copernicus Climate Change Service (C3S)"
+    year: 2018
+    doi: "10.24381/cds.adbb2d47"
+  - type: conference-paper
+    title: "ARCO-ERA5: An Analysis-Ready Cloud-Optimized Reanalysis Dataset"
+    authors:
+      - family-names: Carver
+        given-names: Robert W.
+      - family-names: Merose
+        given-names: Alex
+    year: 2023
+    conference:
+      name: "22nd Conference on Artificial Intelligence for Environmental Science, American Meteorological Society"
+    url: "https://ams.confex.com/ams/103ANNUAL/meetingapp.cgi/Paper/415842"
+  - type: data
+    title: "Bahrain International Airport (OBBI) METAR observations"
+    authors:
+      - name: "Bahrain Meteorological Directorate"
+    publisher:
+      name: "Iowa Environmental Mesonet, Iowa State University"
+    url: "https://mesonet.agron.iastate.edu/"
 keywords:
   - Bahrain
   - ERA5

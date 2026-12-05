@@ -16,6 +16,15 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-05 — Run as a public open-source project: pull requests, CI, community files
+
+**Context:** BOWG is public and is being shared with researchers and employers. Direct pushes to `main` left no review trail, and nothing checked changes automatically.
+**Decision:** Changes reach `main` only through pull requests; `main` is protected (required passing tests, no force pushes). GitHub Actions runs an **offline** test suite (`tests/`, synthetic ERA5 grid, standard-library `unittest`, no new dependency) on every pull request and push to `main`. The live ARCO smoke test stays manual, since CI should not fail when an external store is slow. Added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md` (GitHub private vulnerability reporting, also used for conduct reports, so no personal email is published), issue/PR templates, `CHANGELOG.md`; releases are tagged with semantic versions, starting at v0.1.0.
+**Status:** Accepted
+**Consequences:** Slightly slower changes for a solo maintainer, in exchange for a reviewable history and a test gate. The repo description was narrowed from "Bahrain & the Gulf" to Bahrain, matching what is validated.
+
+---
+
 ## 2026-12-05 — Satellite sea-surface temperature (NASA MUR via NOAA ERDDAP) for marine experiments
 
 **Context:** The marine experiments (E22 onward) need an independent, fine-scale measurement of sea-surface temperature around Bahrain to check ERA5's.

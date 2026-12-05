@@ -1,5 +1,7 @@
 # Bahrain Open Weather Gateway
 
+[![tests](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml/badge.svg)](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![Docs and data: CC BY 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
+
 **Open, reality-corrected weather data for Bahrain.** Global weather models see Bahrain as mostly sea, so they read its summer afternoons several degrees too cool. BOWG corrects the global numbers against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
 
 > **Status:** early research / working prototype. One variable (2 m air temperature), summer only, one calibration station. Not for safety-critical use.
@@ -75,10 +77,12 @@ BOWG is the result: an open, documented account of where global data goes wrong 
 | `phase1/api.py` | The FastAPI `/point` service |
 | `phase1/train_correction.py` | Trains the correction (leave-one-year-out validation) |
 | `phase1/smoke_test.py` | End-to-end check of the API's behaviour |
-| `phase1/experiment_*.py` | Experiments that tested the approach (hot tail, transfer) |
+| `phase1/experiment_*.py` | Experiment scripts, one per entry in `docs/EXPERIMENTS.md` |
+| `tests/` | Offline tests (no network), run in CI on every pull request |
 | `phase1/correction_obbi_hourofday.json` | The trained model: 24 hourly offsets + validation |
 | `phase0/` | Station fetch + ERA5 verification utilities |
 | [`docs/`](docs/) | The science and the decisions (below) |
+| [`CREDITS.md`](CREDITS.md) | Every data source, paper and tool BOWG relies on, with citations |
 
 To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min; see [`docs/LOG.md`](docs/LOG.md) on why):
 
@@ -88,6 +92,10 @@ To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min;
 .venv/bin/python phase1/train_correction.py
 .venv/bin/python -m phase1.smoke_test
 ```
+
+## Contributing
+
+Questions about a result, bug reports, new ground-truth data and experiment proposals are all welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, tests and the experiment protocol, and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([`SECURITY.md`](SECURITY.md)). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Read more
 
@@ -111,8 +119,11 @@ To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min;
 
 ## Data sources and credits
 
-- **ERA5**, from the Copernicus Climate Change Service (C3S) at ECMWF, via Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information.
-- **OBBI station observations** (METAR), via the Iowa Environmental Mesonet ASOS archive.
+- **ERA5** (Hersbach et al., 2020), from the Copernicus Climate Change Service (C3S) at ECMWF, read through Google's [ARCO-ERA5](https://github.com/google-research/arco-era5) (Carver and Merose, 2023). *Contains modified Copernicus Climate Change Service information (2016–2026). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.*
+- **Bahrain International Airport (OBBI) observations**, made by Bahrain's Meteorological Directorate, accessed through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University).
+- **Experiments** also use Open-Meteo (CC BY 4.0), ERA5-Land, the ECMWF IFS analysis, NASA/JPL MUR sea-surface temperature via NOAA CoastWatch ERDDAP, and Natural Earth.
+
+Full citations and required notices for every source and the software BOWG depends on are in [`CREDITS.md`](CREDITS.md).
 
 ## License and citation
 

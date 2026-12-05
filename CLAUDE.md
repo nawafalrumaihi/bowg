@@ -6,6 +6,14 @@ This file orients an AI assistant working on BOWG. Read it first. If a `CLAUDE.l
 
 This repository is **public**. Everything committed is published: keep personal details (names of machines, local paths, employers, personal relationships, correspondence) out of tracked files. The README is written for visitors.
 
+## How changes land
+
+- Never commit or push to `main` directly; it is protected. Work on a branch, open a pull request with `gh pr create`, and let the maintainer merge it. Don't merge pull requests yourself.
+- Run `.venv/bin/python -m unittest discover -s tests -v` before opening a pull request; add a test for any API behaviour change.
+- Add notable changes to `CHANGELOG.md` under "Unreleased".
+- Commits use the maintainer's GitHub handle and no-reply email, never a personal address.
+- Credit everyone: a new data source, paper, dataset or tool gets a `CREDITS.md` entry (verified citation or required licence notice) in the same pull request that first uses it.
+
 ## Project state
 
 Phase 1 is working (the `/point` API with a correction validated over 10 summers); Phase 2 is in progress. Build when asked; still ask before adding dependencies or services (see below).

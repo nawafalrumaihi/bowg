@@ -23,7 +23,7 @@ GRID_RES = 0.25  # ERA5 cell size; within half a cell == same cell
 
 app = FastAPI(
     title="BOWG — Bahrain Open Weather Gateway",
-    description="Open, reality-corrected reanalysis temperature for Bahrain/the Gulf.",
+    description="Open, reality-corrected reanalysis temperature for Bahrain.",
     version="0.1.0",
 )
 _state: dict = {}

@@ -29,6 +29,21 @@ Why models-first wins for a solo project:
 
 ---
 
+## Open station data for Bahrain: what exists (checked 2026-12-05)
+
+OBBI is the only open, usable hourly station in Bahrain. NOAA's Integrated Surface Database (ISD; Smith et al., 2011) lists six other Bahrain stations, but holds almost no data for them:
+
+| ISD id | Station | Location | Observations archived |
+|---|---|---|---|
+| 411560 | Ras al-Bar | southern tip | 8 (2008–2010) |
+| 411540 | Jabal ad-Dukhan | centre, highest point | 8 (2010–2011) |
+| 411550 | F1 circuit, Sakhir | interior | 1 (2005) |
+| 411510 | Jarim | north, offshore | 1 (2006) |
+| 411520 | Hawar Island | south-east | 1 (2014) |
+| 404270 / 411500 | Bahrain Intl (OBBI) | Muharraq | hourly, 1944–present |
+
+The Iowa Environmental Mesonet lists only OBBI for Bahrain. Aggregators (e.g. Meteostat) repackage the same archives. These stations existed and reported, but their records never reached the open international archive in usable amounts; the data most likely sits with Bahrain's Meteorological Directorate or the stations' operators. Interior ground truth therefore needs a data-sharing request (or BOWG's own sensors, below), not a better search.
+
 ## Satellite thermal — and explaining the variance (a core BOWG value)
 
 Open thermal Earth-observation (Landsat ~100 m, ECOSTRESS ~70 m, Sentinel-3 / MODIS

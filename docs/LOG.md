@@ -4,6 +4,14 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — Open-source setup, credits, station search
+
+- Repo set up as a public open-source project (PR #1): offline tests + CI, protected `main`, contributing guide, code of conduct, security policy, changelog, v0.1.0 prepared.
+- `CREDITS.md`: verified citations and required notices for every data source (ERA5, ARCO-ERA5, OBBI via IEM, Open-Meteo, ERA5-Land, IFS, MUR via ERDDAP, Natural Earth, ISD) and core libraries; standing rule that new sources are credited in the PR that first uses them.
+- Searched open archives for other Bahrain stations: ISD lists six, with ≤ 8 observations each. OBBI remains the only usable open station (see `docs/BOWG-Data-Strategy.md`).
+
+---
+
 ## 2026-12-05 — E22 (marine O1): ERA5's sea is right around Bahrain; MUR treats Bahrain as sea
 
 - First marine experiment. New source: NASA MUR SST via NOAA ERDDAP (DECISIONS 2026-12-05).
