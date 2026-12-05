@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use BOWG or its corrected data, please cite it as below."
+title: "BOWG — Bahrain Open Weather Gateway"
+abstract: >-
+  Open, reality-corrected reanalysis temperature for Bahrain: ERA5 2 m
+  temperature corrected against station observations at Bahrain International
+  Airport (OBBI) with an hour-of-day bias model, served with its validated
+  uncertainty and scope.
+type: software
+authors:
+  - name: "نواف الرميحي (Nawaf Alrumaihi)"
+repository-code: "https://github.com/nawafalrumaihi/bowg"
+license: MIT
+keywords:
+  - Bahrain
+  - ERA5
+  - reanalysis
+  - bias correction
+  - climate data
+  - Gulf

@@ -4,6 +4,14 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — Repo made visitor-friendly; E14 data pulled; why ARCO pulls are slow
+
+- **Repo:** MIT + CC BY 4.0, `CITATION.cff`, docs moved to `docs/` (+ `docs/archive/`), README rewritten for visitors with a real `/point` example, CLAUDE.md updated (the "no code exists" text was stale). See DECISIONS 2026-12-05.
+- **Why pulls are slow (measured):** ARCO chunk-1 stores each hour as one whole-globe chunk (1 × 721 × 1440). A point series downloads ~2.5 MB per hour to keep one value: ~6 GB per summer for 9 KB. Two parallel pulls ran at ~467 Mbit/s on eno1, so the line isn't the limit; the layout is. **Before any larger pull, look for a time-series-chunked ERA5 copy.**
+- **E14 inputs:** station fetch and ERA5 pull now take any ICAO / any grid cell. OEDR (Dhahran) and OTHH (Doha Hamad) observations cached for 2016–2025. Dhahran has 17 spike readings (e.g. 56 °C on 2018-07-06 with neighbouring hours at 45), so E14 uses a 5-hour-median spike filter (6 °C).
+
+---
+
 ## 2026-12-05 — E16: the hot tail was mostly a metric artifact
 
 - `phase1/experiment_hot_tail.py`: mean bias vs per-hour quantile mapping, 10 summers LOYO, three hot-tail metrics.

@@ -6,16 +6,28 @@ This file orients an AI assistant joining a BOWG session. Read it first.
 
 
 
+## Where the working copy is
+
+
 ## Project state
 
-This is a **planning-stage** project. As of 2026-05-22, no code exists. Default to discussion, design, and writing in markdown — not to scaffolding code or installing dependencies. Only start coding when the user explicitly says "Phase 0" / "Phase 1" / "let's build X".
+Phase 1 is working (the `/point` API with a correction validated over 10 summers); Phase 2 is in progress. Build when asked; still ask before adding dependencies or services (see below).
+
+## Layout
+
+- Top level: `README.md` (for visitors), `LICENSE` (MIT, code), `LICENSE-DOCS.md` (CC BY 4.0, docs + data), `CITATION.cff`, `requirements.txt`, this file.
+- `phase0/`, `phase1/`: code. `phase1/cache/` is gitignored and regenerable.
+- `docs/`: the living docs. `docs/archive/`: superseded planning docs, kept for history; don't update them.
 
 ## Reading order when resuming
 
-1. `LOG.md` — what was done last, what's next.
-2. `DECISIONS.md` — locked-in design choices and why.
-3. `README.md` — phase tracker and links.
-4. `BOWG-Summary.md` — full project context.
+1. `docs/LOG.md`: what was done last and what's next (newest at top).
+2. `docs/DECISIONS.md`: locked-in design choices and why.
+3. `docs/EXPERIMENTS.md`: every experiment with its result, including the maintainer's predictions.
+4. `README.md`: the public face. Keep its numbers in step with the latest results.
+
+## Working with the maintainer
+
 
 ## Stack minimalism (hard rule)
 

@@ -20,8 +20,8 @@ MESONET_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
 STATION = "OBBI"
 
 
-def fetch_obbi(start_date: str, end_date: str) -> pd.Series:
-    """Hourly-ish OBBI air temperature (deg C), indexed by UTC timestamp.
+def fetch_obbi(start_date: str, end_date: str, station: str = STATION) -> pd.Series:
+    """Hourly-ish station air temperature (OBBI by default; any ICAO in Mesonet) (deg C), indexed by UTC timestamp.
 
     start_date / end_date are 'YYYY-MM-DD' (end exclusive at Mesonet's boundary;
     pass the day after your last wanted day). Returns the raw observation series
@@ -30,7 +30,7 @@ def fetch_obbi(start_date: str, end_date: str) -> pd.Series:
     sy, sm, sd = start_date.split("-")
     ey, em, ed = end_date.split("-")
     params = {
-        "station": STATION, "data": "tmpc",
+        "station": station, "data": "tmpc",
         "year1": sy, "month1": sm, "day1": sd,
         "year2": ey, "month2": em, "day2": ed,
         "tz": "Etc/UTC", "format": "onlycomma",
@@ -47,7 +47,7 @@ def fetch_obbi(start_date: str, end_date: str) -> pd.Series:
     df = pd.read_csv(io.StringIO(r.text), na_values=["M", "T"])
     df["valid"] = pd.to_datetime(df["valid"], utc=True)
     s = df.set_index("valid")["tmpc"].dropna()
-    s.name = "t2m_obbi_C"
+    s.name = f"t2m_{station.lower()}_C"
     return s
 
 
@@ -67,27 +67,28 @@ def to_hourly(obs: pd.Series, tolerance_min: int = 30) -> pd.Series:
 CACHE = pathlib.Path("phase1/cache")
 
 
-def cache_path(year: int) -> pathlib.Path:
-    return CACHE / f"obbi_jja_{year}.csv"
+def cache_path(year: int, station: str = STATION) -> pathlib.Path:
+    return CACHE / f"{station.lower()}_jja_{year}.csv"
 
 
 def main() -> None:
-    """Cache OBBI hourly obs, one CSV per JJA summer (resumable).
+    """Cache hourly station obs, one CSV per JJA summer (resumable).
 
-    Run:  .venv/bin/python phase0/fetch_obbi_metar.py [FIRST_YEAR LAST_YEAR]
-          (default 2016 2025)
+    Run:  .venv/bin/python phase0/fetch_obbi_metar.py [FIRST_YEAR LAST_YEAR [STATION]]
+          (default 2016 2025 OBBI; other stations are for E14 transfer tests)
     """
-    first, last = (int(a) for a in sys.argv[1:3]) if len(sys.argv) == 3 else (2016, 2025)
+    first, last = (int(a) for a in sys.argv[1:3]) if len(sys.argv) >= 3 else (2016, 2025)
+    station = sys.argv[3].upper() if len(sys.argv) >= 4 else STATION
     CACHE.mkdir(parents=True, exist_ok=True)
     for yr in range(first, last + 1):
-        out = cache_path(yr)
+        out = cache_path(yr, station)
         if out.exists():
-            print(f"OBBI JJA {yr}: cached, skip")
+            print(f"{station} JJA {yr}: cached, skip")
             continue
-        raw = fetch_obbi(f"{yr}-06-01", f"{yr}-09-01")
+        raw = fetch_obbi(f"{yr}-06-01", f"{yr}-09-01", station)
         hourly = to_hourly(raw)
         hourly.to_csv(out)
-        print(f"OBBI JJA {yr}: {len(raw)} raw obs -> {len(hourly)} hourly "
+        print(f"{station} JJA {yr}: {len(raw)} raw obs -> {len(hourly)} hourly "
               f"(of 2208); peak {hourly.max():.1f}C -> {out}")
         time.sleep(2)  # be polite to Mesonet between years
 

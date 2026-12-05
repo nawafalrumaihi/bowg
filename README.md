@@ -1,51 +1,113 @@
 # BOWG — Bahrain Open Weather Gateway
 
-An open, **reality-corrected** weather-data platform for Bahrain and the Gulf: the most accurate picture you can get from global sources, because the global numbers are corrected against local ground truth before they're served. API-first and citable underneath (forkable by other Gulf states, citable by scientists), with a public Bahraini-facing layer on top. See [`BOWG-Vision.md`](BOWG-Vision.md) for the repositioning.
+**Open, reality-corrected weather data for Bahrain.** Global weather models see Bahrain as mostly sea, so they read its summer afternoons several degrees too cool. BOWG corrects the global numbers against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
 
-**Status:** Phase 1 MVP working — reality-corrected `/point` API serves raw + corrected ERA5 from ARCO, with the hour-of-day OBBI correction (10 summers, leave-one-year-out RMSE 3.19 → 1.35 °C at OBBI's cell; summer only; transferred unvalidated to the other 5 Bahrain cells; within ~0.3 °C on the hours it calls hottest — E16) and honest scope. ✓ 2026-06-23
-**Phase:** 2 (next) — durability + go public: cron/freshness, second variable, cheap VPS, open API docs.
+> **Status:** early research / working prototype. One variable (2 m air temperature), summer only, one calibration station. Not for safety-critical use.
 
-**Run it:** `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then `.venv/bin/uvicorn phase1.api:app` → `GET /point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z`. (First train the model: see [`ROADMAP.md`](ROADMAP.md) Phase 1.)
+## The problem in one number
 
-## Why this exists
+On 19 July 2023 at 13:30 UTC, the thermometer at Bahrain International Airport (OBBI) read **44 °C**. ERA5, the global reanalysis most weather apps and researchers build on, said about **35 °C** for the same place and hour.
 
-The Gulf is data-poor in global climate models: GFS at 0.25° (~25km) cannot see Bahrain's micro-climates (the island is ~50km across), no open portal exists for historical Gulf weather, and the region is warming faster than the global average. Commercial APIs gate access. BOWG is the open alternative.
+That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 km wide, so every grid cell that touches the island is **80–95% sea**. Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
 
-## Map of docs in this folder
+## What BOWG does
 
-- [`BOWG-Vision.md`](BOWG-Vision.md) — why this exists, in one image and one number ("a pearl hidden in the satellite oyster").
-- [`BOWG-Data-Strategy.md`](BOWG-Data-Strategy.md) — getting gatekept ground-truth realistically: models first (open data + satellite + honest variance), SCE via the maintainer's direct relationship.
-- [`BOWG-Phase0-Findings.md`](BOWG-Phase0-Findings.md) — Phase 0 story: the six data layers and what they taught (start here for the ERA5 findings).
-- [`STUDYLIST.md`](STUDYLIST.md) — living curriculum: every concept we hit, with "dig deeper" pointers. The science-soak companion.
-- [`EXPERIMENTS.md`](EXPERIMENTS.md) — lab notebook: one entry per experiment (question → method → result → verdict), reproducible. The evidence trail.
-- [`ROADMAP.md`](ROADMAP.md) — re-sequenced phase plan (post-repositioning) with exit criteria.
-- [`BOWG-Summary.md`](BOWG-Summary.md) — current planning summary.
-- [`Bahrain-Open-Weather-Gateway.md`](Bahrain-Open-Weather-Gateway.md) — original blueprint (full).
-- [`BOWG.md`](BOWG.md) — earlier project doc.
-- [`BOWG-Study-Roadmap.md`](BOWG-Study-Roadmap.md) — study roadmap.
-- [`research/`](research/) — exploratory notes (e.g. Earth Nullschool reference).
-- [`CLAUDE.md`](CLAUDE.md) — AI-session conventions.
-- [`DECISIONS.md`](DECISIONS.md) — ADR-lite design log.
-- [`LOG.md`](LOG.md) — chronological session log.
+1. Reads ERA5 2 m temperature live from Google's public [ARCO-ERA5](https://github.com/google-research/arco-era5) store.
+2. Learns, from 10 summers of paired data, how far ERA5 is off at OBBI for each hour of the day (up to ~5 °C at midday local time).
+3. Serves the raw value **and** the corrected value, with the measured uncertainty and the scope of the correction.
 
+**Results** (summers 2016–2025, each summer held out and tested on a model trained on the other nine):
 
-## Phase tracker
+| | Typical error (RMSE) |
+|---|---|
+| Raw ERA5 at OBBI | 3.19 °C |
+| One flat offset | 2.23 °C |
+| **BOWG hour-of-day correction** | **1.35 °C** (1.24–1.56 by year) |
 
-Re-sequenced for the 2026-06-23 repositioning (open reality-corrected data platform, API-first). Full detail + exit criteria in [`ROADMAP.md`](ROADMAP.md).
+## Quickstart
 
-- [x] **Phase 0** — Prove the gap: ERA5 pulled, validated, +8 °C blindspot measured. ✓ 2026-05-22 (spine rebuilt 2026-06-23)
-- [x] **Phase 1** — Reality-corrected `/point` API (MVP): ARCO-ERA5 + OBBI hour-of-day correction → FastAPI, raw + corrected + honest scope. ✓ 2026-06-23 (RMSE 3.60→1.44 °C OOS)
-- [ ] **Phase 2** — Durability + go public: cron/freshness, second variable, cheap VPS, open API docs. ← next
-- [ ] **Phase 3** — Consumer face: minimal Bahraini-friendly read-out + Heat Index.
-- [ ] **Phase 4** — The moat: spatial ground truth (SCE / extra METAR / satellite fusion) → interior correction.
-- [ ] **Phase 5** — Forecast layer: add GFS/IFS, apply the correction → reality-corrected forecast + richer viz.
-- [ ] **Phase 6** — One real external user (the north star).
+Needs Python 3.11. The trained model is in the repo, so no data download is needed to run the API.
 
-## How to resume with Claude
+```bash
+git clone https://github.com/nawafalrumaihi/bowg.git && cd bowg
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn phase1.api:app
+```
 
-1. Read `CLAUDE.md` (project conventions for AI sessions).
-2. Read `LOG.md` (what was done last, what's next).
-3. Read `DECISIONS.md` before proposing architecture changes.
-4. Ask before adding any dependency or service.
+Then open <http://127.0.0.1:8000/point?lat=26.27&lon=50.63&time=2023-07-19T13:00:00Z>, or the interactive docs at <http://127.0.0.1:8000/docs>.
 
-To start a session: tell Claude "BOWG Phase N" and point at this directory.
+```json
+{
+  "grid_cell": { "lat": 26.25, "lon": 50.75, "time_used": "2023-07-19T13:00:00+00:00" },
+  "raw_C": 35.3,
+  "corrected_C": 39.18,
+  "data_tier": "final",
+  "correction": {
+    "applied_offset_C": -3.879,
+    "calibrated": true,
+    "uncertainty_rmse_C": 1.349,
+    "scope": "calibrated at OBBI/Muharraq (this cell), validated out-of-sample — uncertainty is the stated RMSE"
+  }
+}
+```
+
+That afternoon was one of the hottest of the summer, and the corrected 39 °C is still well below the 44 °C observed. The stated error is typical, not worst-case. A climatological correction can't see that a given day will be unusually hot. ([E16](docs/EXPERIMENTS.md) covers how the model behaves on hot hours.)
+
+## Honest limits
+
+- **One thermometer.** The correction is calibrated and validated only at OBBI's grid cell. The other 5 Bahrain cells get the same correction marked `"calibrated": false` with no error figure, because nobody has measured it yet. Outside Bahrain there's no correction.
+- **Summer only.** The correction is trained on June–August. In other months the API returns the raw value.
+- **0.25° is the floor.** BOWG corrects the cell toward airport reality; it doesn't resolve neighbourhood-scale differences inside Bahrain.
+- **Reanalysis, not forecast.** Data runs up to ~6 days behind real time (preliminary ERA5T), and is final after ~2–3 months. Each response says which.
+
+## Repository
+
+| Path | What |
+|---|---|
+| `phase1/api.py` | The FastAPI `/point` service |
+| `phase1/train_correction.py` | Trains the correction (leave-one-year-out validation) |
+| `phase1/smoke_test.py` | End-to-end check of the API's behaviour |
+| `phase1/experiment_*.py` | Experiments that tested the approach (hot tail, transfer) |
+| `phase1/correction_obbi_hourofday.json` | The trained model: 24 hourly offsets + validation |
+| `phase0/` | Station fetch + ERA5 verification utilities |
+| [`docs/`](docs/) | The science and the decisions (below) |
+
+To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min; see [`docs/LOG.md`](docs/LOG.md) on why):
+
+```bash
+.venv/bin/python phase1/_pull_training_era5.py   # ERA5 at OBBI's cell, JJA 2016–2025
+.venv/bin/python phase0/fetch_obbi_metar.py      # OBBI observations (Iowa Mesonet)
+.venv/bin/python phase1/train_correction.py
+.venv/bin/python -m phase1.smoke_test
+```
+
+## Read more
+
+- [`docs/BOWG-Phase0-Findings.md`](docs/BOWG-Phase0-Findings.md): how the gap was found and measured. **Start here.**
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md): lab notebook, one entry per experiment, including the failures.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and why.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): where this is going.
+- [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md) · [`docs/BOWG-Data-Strategy.md`](docs/BOWG-Data-Strategy.md): why it exists, and the data strategy.
+- [`docs/STUDYLIST.md`](docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
+- [`docs/archive/`](docs/archive/): earlier planning documents, kept for history.
+
+## Roadmap
+
+- [x] **Phase 0:** prove the gap (ERA5 vs OBBI, +8 °C afternoon blind spot)
+- [x] **Phase 1:** corrected `/point` API, validated over 10 summers
+- [ ] **Phase 2:** durability and going public: measured transfer error, hosting, open API docs
+- [ ] **Phase 3:** a simple public read-out for Bahrain residents
+- [ ] **Phase 4:** more ground truth (more stations, satellite) to correct the island interior
+- [ ] **Phase 5:** forecasts, corrected the same way
+- [ ] **Phase 6:** one real external user
+
+## Data sources and credits
+
+- **ERA5**, from the Copernicus Climate Change Service (C3S) at ECMWF, via Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information.
+- **OBBI station observations** (METAR), via the Iowa Environmental Mesonet ASOS archive.
+
+## License and citation
+
+- **Code:** [MIT](LICENSE).
+- **Documentation and BOWG-produced data** (e.g. the trained correction): [CC BY 4.0](LICENSE-DOCS.md). Reuse freely, with credit.
+- To cite BOWG, use GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff)).

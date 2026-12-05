@@ -16,6 +16,14 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-05 — License (MIT + CC BY 4.0) and visitor-facing repo layout
+
+**Context:** The repo is public but had no license, so nobody could legally reuse or fork it, which contradicts the "forkable, citable" goal. The top level held 17 Markdown files, several stale, and a README written for the maintainer and the AI.
+**Decision:** (maintainer chose)
+- **MIT for code; CC BY 4.0 for docs and BOWG-produced data** (e.g. the trained correction). Anyone can reuse it, with credit. `CITATION.cff` added. Third-party terms (Copernicus for ERA5, Iowa Mesonet for METAR) are stated in `LICENSE-DOCS.md`.
+**Status:** Accepted.
+**Consequences:** Every committed file is now explicitly public and reusable. `docs/archive/LINKAGES.md` mentions other personal projects; it was already public before this change.
+
 ## 2026-12-03 — Bahrain domain: calibrate at OBBI's own cell, transfer across 6 cells
 
 **Context:** Bug found 2026-09-27: the correction was trained on cell 26.00/50.50, but OBBI (26.27/50.63) snaps to 26.25/50.75, and Manama/Riffa to 26.25/50.50. The API applied the correction only at the training cell, so `/point` at the airport, Manama or Riffa returned `corrected_C: null` while claiming "validated at OBBI".
