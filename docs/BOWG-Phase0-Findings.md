@@ -1,10 +1,12 @@
 # BOWG — Phase 0 Findings
 
+> **Historical document (May 2026).** Kept as the original record of how the gap was found. Several claims and numbers here are superseded by later experiments: land fraction alone does **not** predict a cell's bias (E13, E14, E17, E23); the headline RMSE is now 1.35 °C over ten summers (E15); at the airport's own cell ERA5 read ~35 °C, not 36 °C, on 19 July 2023; the Bahrain cells are 80–95% sea in ERA5's mask, and one is really about half land (E23); several Phase 0 scripts were not preserved. For current results see [EXPERIMENTS.md](EXPERIMENTS.md) and the [README](../README.md).
+
 *The night we discovered Bahrain is smaller than the pixel. 2026-05-22.*
 
 This is the story doc for Phase 0 — what we built, what each data layer is, and
-what the numbers taught us. For the terse log see [[LOG]]; for locked choices see
-[[DECISIONS]]; for the phase tracker see [[README]].
+what the numbers taught us. For the terse log see [LOG](LOG.md); for locked choices see
+[DECISIONS](DECISIONS.md); for the phase tracker see [README](../README.md).
 
 ---
 
@@ -59,7 +61,7 @@ ARCO-ERA5 (Google Zarr)     36.1 °C   (−0.04 vs our pull)
 
 This matters two ways: the data path BOWG owns produces trustworthy numbers, and
 ARCO-ERA5 is bit-for-bit the same data — so we can skip building a custom
-ingestion pipeline and just read the public Zarr. (See [[DECISIONS]].)
+ingestion pipeline and just read the public Zarr. (See [DECISIONS](DECISIONS.md).)
 
 ---
 
@@ -79,7 +81,7 @@ ERA5's land–sea mask makes this exact. Land fraction of the cells over Bahrain
 | 25.75 N, 50.5 E | 5% | 35 °C |
 | *any mainland Saudi cell* | 100% | 47–49 °C |
 
-**Temperature is essentially a readout of land fraction.** Mostly-sea cells
+**Temperature is essentially a readout of land fraction.** *(Superseded: E13, E14, E17 and E23 show land fraction alone does not predict the bias; E18 points to ERA5 placing a marine air mass over the cell.)* Mostly-sea cells
 (Bahrain) read ~35 °C; 100%-land cells (Saudi, Qatar) read ~49 °C. Widening the
 search box does **not** capture Bahraini land — it captures *Saudi and Qatari*
 land. There is no zoom level or aggregation that recovers Bahrain, because the
@@ -253,5 +255,5 @@ Gotchas:
 Phase 0 is complete. Next is Phase 1 — mirror a Gulf-region subset from
 ARCO-ERA5 into a local Zarr and serve it via a FastAPI `/point` endpoint, with
 ERA5-Land as the candidate Bahrain-land layer — and, finally, verifying whether
-local Bahraini station data is actually obtainable. See [[LOG]] for the live
+local Bahraini station data is actually obtainable. See [LOG](LOG.md) for the live
 next-step list.

@@ -85,6 +85,13 @@ class PointApiTest(unittest.TestCase):
         self.assertIn("text/html", r.headers["content-type"])
         self.assertIn("Bahrain Open Weather Gateway", r.text)
 
+    def test_landing_page_supports_head_and_preview_image(self):
+        self.assertEqual(self.c.head("/").status_code, 200)
+        r = self.c.get("/og.png")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers["content-type"], "image/png")
+        self.assertTrue(r.content.startswith(b"\x89PNG"))
+
     def test_info_describes_service(self):
         r = self.c.get("/info").json()
         self.assertIn("availability", r)
@@ -110,6 +117,7 @@ class PointApiTest(unittest.TestCase):
         r = self.get(**{**OBBI, "time": "2023-01-15T10:00:00Z"}).json()
         self.assertIsNone(r["corrected_C"])
         self.assertIsNotNone(r["raw_C"])
+        self.assertNotIn("only only", r["correction"]["scope"])
 
     def test_no_correction_outside_bahrain(self):
         for q in (DOHA, PARIS):
@@ -120,7 +128,8 @@ class PointApiTest(unittest.TestCase):
         self.assertTrue(r["data_tier"].startswith("preliminary"))
 
     def test_bad_time_is_422(self):
-        self.assertEqual(self.get(**{**OBBI, "time": "not-a-date"}).status_code, 422)
+        for bad in ("not-a-date", ""):
+            self.assertEqual(self.get(**{**OBBI, "time": bad}).status_code, 422, bad)
 
     def test_times_without_data_are_404(self):
         for t in ("2049-07-19T13:00:00Z", "1920-07-19T13:00:00Z"):

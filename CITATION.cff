@@ -14,7 +14,10 @@ authors:
     family-names: "Alrumaihi"
     alias: "نواف الرميحي"
 repository-code: "https://github.com/nawafalrumaihi/bowg"
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
+url: "https://bowg.dev"
 references:
   - type: article
     title: "The ERA5 global reanalysis"
@@ -25,7 +28,7 @@ references:
     journal: "Quarterly Journal of the Royal Meteorological Society"
     year: 2020
     doi: "10.1002/qj.3803"
-  - type: dataset
+  - type: data
     title: "ERA5 hourly data on single levels from 1940 to present"
     authors:
       - name: "Copernicus Climate Change Service (C3S)"

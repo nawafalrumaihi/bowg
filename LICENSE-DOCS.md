@@ -19,7 +19,7 @@ Source code is licensed separately under the MIT License ([`LICENSE`](LICENSE)).
 BOWG builds on data it does not own; those terms still apply:
 
 - **ERA5**: Copernicus Climate Change Service (C3S) at ECMWF, accessed via
-  Google's ARCO-ERA5. Use is governed by the Copernicus licence; derived products
+  Google's ARCO-ERA5. Use is governed by its licence (CC BY 4.0, per the Copernicus Climate Data Store); derived products
   must state that they contain modified Copernicus Climate Change Service
   information.
 - **Station observations (METAR)**: obtained from the Iowa Environmental

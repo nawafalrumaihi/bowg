@@ -1,5 +1,7 @@
 # BOWG — Vision
 
+> **The original vision (2026),** kept for context. Numbers here are from Phase 0 and some are superseded; see [EXPERIMENTS.md](EXPERIMENTS.md) for current results and [RELATED-WORK.md](RELATED-WORK.md) for prior work on the same problem.
+
 *Why this project exists, in one image and one number.*
 
 > **Bahrain is a pearl hidden in the satellite oyster.**
@@ -14,7 +16,7 @@ shell.
 
 We measured the gap, we didn't guess it: on a July afternoon the real airport
 thermometer read **44 °C** where ERA5 said **36 °C**. An **8 °C hole**, sitting
-unremarked in the data source most people trust, for an entire nation.
+in a data source many people trust, for an entire nation.
 
 That is the closed oyster. BOWG is the diver.
 
@@ -43,7 +45,7 @@ in the water. It just took the right diver, and the right tools, to bring it up.
 ## What BOWG is — and isn't
 
 **Is:** an **open, reality-corrected weather-data platform for Bahrain and the
-forkable Gulf** — the most accurate picture a Bahraini can get from global
+forkable Gulf** — a more accurate picture than raw global data, built from global
 sources, because the global numbers are corrected against local reality before
 they're served. Open-source and citable underneath (the legacy-grade DNA), with
 a friendly public face on top. Scientists can cite it, students can learn from
@@ -66,7 +68,7 @@ Three influences, three layers:
 - **"Reality mixed in" → the moat.** Open-Meteo and Earth Nullschool both serve
   *raw global model data*. Neither corrects to local ground truth. BOWG does —
   we measured the 8 °C hole and we close it against real Bahraini observation.
-  That correction is the only thing here nobody else is doing.
+  Bias correction itself isn't new (see RELATED-WORK.md); doing it openly for Bahrain, with measured uncertainty, is the gap BOWG fills.
 
 A note on honesty that the framing must carry: reanalysis (ERA5) is the
 *calibration brain and historical climatology* — where the Bahrain correction is
@@ -74,7 +76,7 @@ learned — **not** a live forecast. "Most accurate" is provable as *more accura
 than the uncorrected global apps*, and today is firmest at the airport
 (Muharraq), where we have ground truth; the island interior remains an
 uncertainty-quantified estimate until more local observation exists. We say that
-out loud. See [[DECISIONS]] (2026-06-23 reposition entry).
+out loud. See [DECISIONS](DECISIONS.md) (2026-06-23 reposition entry).
 
 ## The blindspot is not just Bahrain's
 
@@ -85,5 +87,5 @@ and a template anyone in the Gulf can fork.
 
 ---
 
-*Grounded in measured results — see [[BOWG-Phase0-Findings]] and [[EXPERIMENTS]].
+*Grounded in measured results — see [BOWG-Phase0-Findings](BOWG-Phase0-Findings.md) and [EXPERIMENTS](EXPERIMENTS.md).
 This doc is the "why"; those are the "how we know."*

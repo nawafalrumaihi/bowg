@@ -22,11 +22,12 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 ARCO_URL = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 MODEL_PATH = pathlib.Path(__file__).with_name("correction_obbi_hourofday.json")
 PAGE_PATH = pathlib.Path(__file__).with_name("static") / "index.html"
+OG_IMAGE_PATH = PAGE_PATH.with_name("og.png")  # link-preview image
 READY_TIMEOUT_S = 60
 GRID_RES = 0.25  # ERA5 cell size; within half a cell == same cell
 
@@ -92,9 +93,15 @@ def _availability() -> dict:
     }
 
 
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
 def page() -> str:
     return PAGE_PATH.read_text()
+
+
+@app.get("/og.png", include_in_schema=False)
+def og_image() -> FileResponse:
+    return FileResponse(OG_IMAGE_PATH, media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/info")
@@ -122,6 +129,8 @@ def point(
     ds, model = _state["ds"], _state["model"]
     try:
         ts = pd.Timestamp(time)
+        if pd.isna(ts):
+            raise ValueError("empty time")
         ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
     except (ValueError, TypeError):
         raise HTTPException(422, f"could not parse time: {time!r}")
@@ -165,7 +174,7 @@ def point(
         result["corrected_C"] = None
         result["correction"] = {
             "applied_offset_C": None,
-            "scope": (f"correction trained on {model['season']} only — not valid "
+            "scope": (f"correction trained on {model['season']} — not valid "
                       f"in month {used_time.month}; raw value only."),
         }
     elif in_domain:

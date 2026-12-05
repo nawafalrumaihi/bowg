@@ -4,10 +4,19 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Fixed
+- Pre-launch audit: landing page and README now say ERA5 (not "global weather data"), describe ERA5's grid as 0.25° (about 25–28 km), and explain that ECMWF's model treats cells that are half land or less as water. The map's "What ERA5 sees" view shows those cells as sea (E23 addendum). Accuracy figures on the page now use matched hours (2017–2025: 3.22 / 1.36 / 1.75 °C), with a fairness note on the Open-Meteo comparison.
+- API: an empty `time` returns 422 instead of 404; the off-season message no longer says "only only"; `HEAD /` is supported.
+- `CITATION.cff` reference type; ERA5 licence updated to CC BY 4.0; stale and superseded documents marked as historical; experiment log summary brought up to E23; wiki-style links converted to Markdown links.
+
+### Added
+- Landing page: how to cite, a contact link (GitHub issues), link-preview metadata and image (`/og.png`), favicon.
+- `docs/DATA-AVAILABILITY.md`: what open data exists for Bahrain and how to contribute data.
+
 ### Added
 - Hosted at <https://bowg.dev> (Google Cloud Run, `us-central1`, next to ARCO-ERA5; max 2 instances).
 - Landing page at `/`: three worked examples (raw ERA5, BOWG, thermometer), a query form, the stated limits and credits. Self-contained: no external scripts, fonts or trackers.
-- `Dockerfile` and `.gcloudignore` (upload whitelist: five files).
+- `Dockerfile` and `.gcloudignore` (upload whitelist: the API, model, page and preview image).
 
 ### Changed
 - Landing-page map: Bahrain's outline now comes from OpenStreetMap (via geoBoundaries), which includes reclaimed land, instead of Natural Earth. Each cell is labelled with its real land share and ERA5's, and a "Real Bahrain / What ERA5 sees" toggle shows ERA5's blended cells against the real coastline (E23).
@@ -23,7 +32,7 @@ First public release: a research prototype.
 - `/point` API serving raw ERA5 2 m temperature (live from ARCO-ERA5) with an hour-of-day correction for Bahrain, the correction's scope, and its measured uncertainty.
 - Correction calibrated at Bahrain International Airport (OBBI) on 10 summers (JJA 2016–2025), validated leave-one-year-out: RMSE 1.35 °C vs 3.19 °C raw.
 - Summer-only guard, six-cell Bahrain domain (calibrated at OBBI's cell, transferred unvalidated to the rest), 404s for times with no data.
-- Experiments E01–E22 in `docs/EXPERIMENTS.md`, including comparisons with Open-Meteo, the 9 km ECMWF IFS analysis, and satellite sea-surface temperature.
+- 20 experiments (E01–E10, E13–E22) in `docs/EXPERIMENTS.md`, including comparisons with Open-Meteo, the 9 km ECMWF IFS analysis, and satellite sea-surface temperature.
 - Offline test suite and CI; contributing guide, code of conduct, security policy.
 - `CREDITS.md`: citations and required notices for every data source, dataset and library; references in `CITATION.cff`.
 

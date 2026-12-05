@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from phase1.api import app
 
 # 2023-07-19 13:00 UTC at OBBI itself (snaps to cell 26.25/50.75): E06 measured
-# ERA5 ~36 C vs OBBI ~44 C.
+# ERA5 ~35 C at OBBI's cell vs OBBI ~44 C.
 T = "2023-07-19T13:00:00Z"
 HOT = {"lat": 26.27, "lon": 50.63, "time": T}       # OBBI -> calibration cell
 MANAMA = {"lat": 26.22, "lon": 50.59, "time": T}    # -> 26.25/50.50, transfer cell

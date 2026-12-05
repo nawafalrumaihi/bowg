@@ -4,15 +4,15 @@
 
 **Try it: [bowg.dev](https://bowg.dev)**
 
-**Open, reality-corrected weather data for Bahrain.** Global weather models see Bahrain as mostly sea, so they read its summer afternoons several degrees too cool. BOWG corrects the global numbers against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
+**Open, reality-corrected weather data for Bahrain.** ERA5, the global reanalysis behind much climate research, sees Bahrain as open sea, so it reads its summer afternoons several degrees too cool. BOWG corrects ERA5 against a real Bahraini thermometer before serving them. It's open, and every number comes with an honest statement of how far to trust it.
 
 > **Status:** early research / working prototype. One variable (2 m air temperature), summer only, one calibration station. Not for safety-critical use.
 
 ## The problem in one number
 
-On 19 July 2023 at 13:30 UTC, the thermometer at Bahrain International Airport (OBBI) read **44 °C**. ERA5, the global reanalysis most weather apps and researchers build on, said about **35 °C** for the same place and hour.
+On 19 July 2023 at 13:30 UTC, the thermometer at Bahrain International Airport (OBBI) read **44 °C**. ERA5, the global reanalysis behind much climate research and many historical-weather services, said about **35 °C** for the same place and hour.
 
-That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 km wide. Its coarse, blurred coastline treats every grid cell that touches the island as **80–95% sea**, including one that is really about half land (E23). Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
+That isn't a broken model. ERA5 is published on a 0.25° grid (squares about 25–28 km across; the model itself runs on a ~31 km grid), and Bahrain's main island is about 15 km wide. In ERA5's land-sea mask no cell over Bahrain is more than 20% land, including one that is really about half land ([E23](docs/EXPERIMENTS.md)), and ECMWF's model treats any grid box that is half land or less as water. To ERA5, Bahrain is open sea: the air over the airport behaves like air over water ([E18](docs/EXPERIMENTS.md)). Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
 
 ## What BOWG does
 
@@ -28,7 +28,7 @@ That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 
 | One flat offset | 2.23 °C |
 | **BOWG hour-of-day correction** | **1.35 °C** (1.24–1.56 by year) |
 
-Against the free Open-Meteo historical archive's default at OBBI (the ~9 km ECMWF IFS analysis), on the same hours of summers 2017–2025: Open-Meteo **1.75 °C**, BOWG **1.36 °C**. The finer model gets afternoons nearly right but runs ~1.8 °C too cold at night; BOWG corrects every hour ([E19](docs/EXPERIMENTS.md)).
+Against the free Open-Meteo historical archive's default at OBBI (the ~9 km ECMWF IFS analysis), on the same hours of summers 2017–2025: Open-Meteo **1.75 °C**, BOWG **1.36 °C**. The finer model gets afternoons nearly right but runs ~1.8 °C too cold at night; BOWG corrects every hour ([E19](docs/EXPERIMENTS.md)). This isn't a like-for-like contest: Open-Meteo isn't tuned to this station and BOWG is. Applying BOWG's correction to the same 9 km model gives about the same error, 1.37 °C ([E20](docs/EXPERIMENTS.md)).
 
 ## Quickstart
 
@@ -103,17 +103,18 @@ Questions about a result, bug reports, new ground-truth data and experiment prop
 
 ## Read more
 
-- [`docs/BOWG-Phase0-Findings.md`](docs/BOWG-Phase0-Findings.md): how the gap was found and measured. **Start here.**
-- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md): lab notebook, one entry per experiment, including the failures.
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md): lab notebook, one entry per experiment, including the failures. **Start here.**
+- [`docs/BOWG-Phase0-Findings.md`](docs/BOWG-Phase0-Findings.md): the original story of how the gap was found (historical; parts are superseded by later experiments).
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and why.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): where this is going.
-- [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md) · [`docs/BOWG-Data-Strategy.md`](docs/BOWG-Data-Strategy.md): why it exists, and the data strategy.
+- [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md): the original vision for the project.
+- [`docs/DATA-AVAILABILITY.md`](docs/DATA-AVAILABILITY.md): what open data exists for Bahrain, and how to contribute data.
 - [`docs/STUDYLIST.md`](docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
 - [`docs/RELATED-WORK.md`](docs/RELATED-WORK.md): published research and datasets on the same problem, and how BOWG relates to each.
 
 ## Roadmap
 
-- [x] **Phase 0:** prove the gap (ERA5 vs OBBI, +8 °C afternoon blind spot)
+- [x] **Phase 0:** prove the gap (ERA5 vs OBBI: up to ~9 °C too cool on hot afternoons)
 - [x] **Phase 1:** corrected `/point` API, validated over 10 summers
 - [ ] **Phase 2:** durability and going public: hosting ✓ ([bowg.dev](https://bowg.dev)), open API docs ✓, measured transfer error
 - [ ] **Phase 3:** a simple public read-out for Bahrain residents
