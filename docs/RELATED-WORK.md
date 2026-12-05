@@ -42,6 +42,19 @@ Summaries marked *AI-read* were produced by an AI reading agent on 2026-12-05. C
 - **Found (abstract):** reanalyses miss hot and cold days; agreement is weakest in summer; biases are **negative inland, positive along coasts**; ERA5-Land does best on extremes.
 - **Relation to BOWG:** the "warm at the coast" result appears to contradict BOWG at Bahrain but matches BOWG's Doha finding (E14, E17). Coastal error seems to depend on the site. **Worth reading in full**, especially for station-level results.
 
+## Regional high-resolution reanalysis (KAUST)
+
+### Arabian Peninsula Reanalysis (APR): Hoteit group, KAUST
+**Status:** papers not read in full (paywalls); details from metadata, abstracts and one open paper, *AI-read*.
+
+- **What:** WRF regional reanalysis at **5 km**, with 3DVAR data assimilation every 6 hours and **hourly** output, 1980–2019 (later extended). Domain 23–81°E, 6°S–36°N, which includes Bahrain. At 5 km, Bahrain would get several land-dominated cells, which ERA5's 0.25° grid lacks.
+- **Key papers:**
+  - Dasari, Viswanadhapalli, Langodan, Abualnaja, Desamsetti, Vankayalapati, Luong & Hoteit (2022). *High-resolution climate characteristics of the Arabian Gulf based on a validated regional reanalysis.* Meteorological Applications 29(5), e2102. Open access, CC BY-NC-ND 4.0. <https://doi.org/10.1002/met.2102> (open mirror: <https://websevak.ncmrwf.gov.in/publications/2022/13-2022.pdf>). Reportedly finds ~3 °C summer minimum-temperature errors over Kuwait and Doha (unconfirmed).
+  - Gandham, Dasari, …, Hoteit (2026). Scientific Reports. Describes the APR configuration; validates 100 m wind. <https://www.nature.com/articles/s41598-026-44961-z>
+  - Hoteit et al. (2025). Earth's Future 13, e2025EF006296. The Saudi Climate Change Center (KAUST and Saudi Arabia's National Center for Meteorology), which plans a public data portal for high-resolution downscaled climate data. <https://doi.org/10.1029/2025EF006296>
+- **Data access:** not openly downloadable as of 2026-12-05. Papers state "available from the corresponding author upon reasonable request".
+- **Relation to BOWG:** the natural higher-resolution comparison for the OBBI correction: does a 5 km reanalysis already fix the marine air-mass problem (E18)? Any data received under restricted terms must stay out of this public repo.
+
 ## Not yet read
 
 - **Surface heat fluxes over the northern Arabian Gulf and the northern Red Sea: ERA5 and MERRA-2** (Atmosphere, 2019). Evaluates ERA5's energy budget over the Gulf; summer errors mainly in latent heat and wind. Relevant to E18, which found ERA5's latent heat dominates OBBI's box. <https://doi.org/10.3390/atmos10090504>
