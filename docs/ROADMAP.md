@@ -1,8 +1,10 @@
 # BOWG — Roadmap
 
+> **Older planning document (2026-06),** partly out of date (e.g. hosting is now Google Cloud Run at bowg.dev, and the headline RMSE is 1.35 °C). The current roadmap is in the [README](../README.md#roadmap).
+
 Re-sequenced for the 2026-06-23 repositioning: **an open, reality-corrected
 reanalysis data platform, API-first, keeping the open/citable DNA with a consumer
-face on top.** See [[BOWG-Vision]] (why) and [[DECISIONS]] (the reposition entry +
+face on top.** See [BOWG-Vision](BOWG-Vision.md) (why) and [DECISIONS](DECISIONS.md) (the reposition entry +
 locked choices). Phases beyond Phase 1 are **provisional** — direction, not
 commitment; validate each before building.
 
@@ -89,7 +91,7 @@ service of this.
 
 ---
 
-*Honesty bounds (hard constraints, carried from [[DECISIONS]]):* "most accurate"
+*Honesty bounds (hard constraints, carried from [DECISIONS](DECISIONS.md)):* "most accurate"
 means *more accurate than the uncorrected global apps* — provable — and is
 firmest at Muharraq, temporally, until Phase 4 brings spatial ground truth. The
 interior is an uncertainty-quantified estimate, said out loud, never invented

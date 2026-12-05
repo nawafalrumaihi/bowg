@@ -147,7 +147,7 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ## 2026-05-22 — Start at 0.25° global resolution; defer downscaling
 
-**Context:** ERA5 native is 0.25° (~25km). Bahrain is ~50km across. 0.25° does not resolve micro-climates.
+**Context:** ERA5 is distributed at 0.25° (~25–28 km; native ~31 km). Bahrain's main island is ~15 km wide and ~50 km long. 0.25° does not resolve micro-climates.
 **Decision:** Phase 1 uses 0.25° as-is. Document the resolution limit honestly. Downscaling (statistical or dynamical) is its own future workstream, not a Phase-1 checkbox.
 **Status:** Proposed.
 **Consequences:** Marketing claims must match technical reality. Real micro-climate work deferred until there's a reason to do it.

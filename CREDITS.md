@@ -8,7 +8,7 @@ New sources are added here in the same pull request that first uses them (see [`
 
 **ERA5 reanalysis** (2 m air temperature): produced by ECMWF for the Copernicus Climate Change Service (C3S).
 - Required notice: *Contains modified Copernicus Climate Change Service information (2016–2026). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.*
-- Licence: [Licence to use Copernicus Products](https://cds.climate.copernicus.eu/licences/licence-to-use-copernicus-products).
+- Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as listed in the Copernicus Climate Data Store catalogue for ERA5 single levels.
 - Cite: Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146, 1999–2049. <https://doi.org/10.1002/qj.3803>
 - Dataset: Copernicus Climate Change Service (2018). ERA5 hourly data on single levels from 1940 to present. <https://doi.org/10.24381/cds.adbb2d47>
 

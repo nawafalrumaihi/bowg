@@ -17,7 +17,7 @@ Chronological session log. Newest at top. Append-only.
 
 - Repo set up as a public open-source project (PR #1): offline tests + CI, protected `main`, contributing guide, code of conduct, security policy, changelog, v0.1.0 prepared.
 - `CREDITS.md`: verified citations and required notices for every data source (ERA5, ARCO-ERA5, OBBI via IEM, Open-Meteo, ERA5-Land, IFS, MUR via ERDDAP, Natural Earth, ISD) and core libraries; standing rule that new sources are credited in the PR that first uses them.
-- Searched open archives for other Bahrain stations: ISD lists six, with ≤ 8 observations each. OBBI remains the only usable open station (see `docs/BOWG-Data-Strategy.md`).
+- Searched open archives for other Bahrain stations: ISD lists six, with ≤ 8 observations each. OBBI remains the only usable open station (see `docs/DATA-AVAILABILITY.md`).
 
 ---
 
@@ -33,7 +33,7 @@ Chronological session log. Newest at top. Append-only.
 ## 2026-12-05 — E19: BOWG beats Open-Meteo by ~22% at OBBI; privacy cleanup
 
 - **E19:** same hours, JJA 2017–2025 at OBBI: Open-Meteo default 1.75 °C RMSE vs BOWG 1.36. Maintainer predicted Open-Meteo worse (right); Claude predicted match/close (wrong). Open-Meteo's default at OBBI is the ~9 km ECMWF IFS analysis (not ERA5-Land, as DECISIONS 2026-06-23 had it; corrected in place). IFS gets afternoons nearly right but nights ~1.8 °C too cold. README now states the comparison.
-- **Privacy:** personal details removed from the public repo and its full git history (rewritten and force-pushed; author identities unified to the GitHub handle). Personal context now lives in gitignored local files.
+- **Housekeeping:** personal working notes moved to local-only files; commit identities use the GitHub handle.
 
 - **E20:** correcting the 9 km IFS gives 1.35–1.37 °C, the same as BOWG on ERA5 (1.36). Both predicted "about the same". Two models converge on ~1.35: the limit is now the method, not the grid. IFS night bias jumped in 2025 (likely a model upgrade), so the correction briefly hurt; BOWG stays on ERA5.
 
@@ -76,7 +76,7 @@ Chronological session log. Newest at top. Append-only.
 ## 2026-12-05 — Repo made visitor-friendly; E14 data pulled; why ARCO pulls are slow
 
 - **Repo:** MIT + CC BY 4.0, `CITATION.cff`, docs moved to `docs/` (superseded planning docs later moved out of the public repo), README rewritten for visitors with a real `/point` example, CLAUDE.md updated (the "no code exists" text was stale). See DECISIONS 2026-12-05.
-- **Why pulls are slow (measured):** ARCO chunk-1 stores each hour as one whole-globe chunk (1 × 721 × 1440). A point series downloads ~2.5 MB per hour to keep one value: ~6 GB per summer for 9 KB. Two parallel pulls ran at ~467 Mbit/s on eno1, so the line isn't the limit; the layout is. **Before any larger pull, look for a time-series-chunked ERA5 copy.**
+- **Why pulls are slow (measured):** ARCO chunk-1 stores each hour as one whole-globe chunk (1 × 721 × 1440). A point series downloads ~2.5 MB per hour to keep one value: ~6 GB per summer for 9 KB. Network bandwidth wasn't the limit; the layout is. **Before any larger pull, look for a time-series-chunked ERA5 copy.**
 - **E14 inputs:** station fetch and ERA5 pull now take any ICAO / any grid cell. OEDR (Dhahran) and OTHH (Doha Hamad) observations cached for 2016–2025. Dhahran has 17 spike readings (e.g. 56 °C on 2018-07-06 with neighbouring hours at 45), so E14 uses a 5-hour-median spike filter (6 °C).
 
 ---
@@ -112,7 +112,7 @@ Chronological session log. Newest at top. Append-only.
 
 ## 2026-09-27 — SESSION CLOSE & resume pointer (read this first)
 
-External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisions).
+An AI-generated gap review was used as input (not decisions); it is not part of the public repo.
 
 **Confirmed bug, not yet fixed:** correction was trained on cell 26.00/50.50, but OBBI itself (26.27/50.63) snaps to cell **26.25/50.75**, and Manama/Riffa to 26.25/50.50 — so `/point` at the airport, Manama or Riffa returns `corrected_C: null`, while the label says "validated at OBBI".
 
@@ -184,7 +184,7 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 
 ## 2026-05-23 — SESSION CLOSE & resume pointer (read this first)
 
-**Where we are:** Phase 0 done and richly explored. Experiments E01–E10 complete (see [[EXPERIMENTS]]); the science narrative is in [[BOWG-Phase0-Findings]], concepts in [[STUDYLIST]] (S1–S30), the why in [[BOWG-Vision]], and the data/SCE plan in [[BOWG-Data-Strategy]].
+**Where we are:** Phase 0 done and richly explored. Experiments E01–E10 complete (see [EXPERIMENTS](EXPERIMENTS.md)); the science narrative is in [BOWG-Phase0-Findings](BOWG-Phase0-Findings.md), concepts in [STUDYLIST](STUDYLIST.md) (S1–S30), the why in [BOWG-Vision](BOWG-Vision.md), and open-data notes in [DATA-AVAILABILITY](DATA-AVAILABILITY.md).
 
 **The story in one line:** ERA5 0.25° can't see Bahrain (island < grid cell; cell is 82–95% sea). Measured the gap end-to-end — the real airport reads 44 °C where ERA5 says 36 (+8 °C). An hour-of-day correction gets OBBI to 1.2 °C RMSE out-of-sample, but ERA5's own fields can't explain the residual (E09) → the missing signal is **external**. Open Bahrain data has no spatial temperature (E10). So the path is **computational gap-filling** with new open signal.
 
@@ -283,9 +283,9 @@ External gap review saved: [[research/2026-09-27-gap-review]] (input, not decisi
 - `phase0/survey_bahrain_opendata.py` + `phase0/survey_bahrain_weather_detail.py`. Scanned 493 datasets on data.gov.bh (OpenDataSoft API).
 - **Result:** temperature/humidity/wind/rainfall are **national monthly aggregates only** (no station field; temp 2011–2025). Per-station data is **air-quality only** — 5–7 located SCE stations (Asker, Awali, Bahrain Fort, Gallali, Sitra, Central Store, Hidd) reporting pollutants, annual/monthly means, **no temperature**.
 - **Verdict:** open portal adds **no spatial temperature anchors**; hourly air temp still effectively OBBI-only. Bahrain is under-instrumented in *open* temperature data — itself a finding.
-- **Leads:** (1) SCE AQ stations likely log met internally → targeted request could unlock spatial temp at 5–7 points (the moat, now specific); (2) E10b: check Iowa Mesonet for more BH METAR stations; (3) satellite thermal (E11) priority up. National monthly temp = aggregate cross-check.
+- **Leads:** (1) SCE's air-quality stations are located points; if they also record temperature, a data-sharing request could add spatial temperature at 5–7 sites (unverified); (2) E10b: check Iowa Mesonet for more BH METAR stations; (3) satellite thermal (E11) priority up. National monthly temp = aggregate cross-check.
 
-**Next:** E10b (extra METAR stations, cheap) → E11 (satellite thermal) → E12 (fusion). Or open the SCE met-data request (institutional, slower). See [[EXPERIMENTS]].
+**Next:** E10b (extra METAR stations, cheap) → E11 (satellite thermal) → E12 (fusion). Or open the SCE met-data request (institutional, slower). See [EXPERIMENTS](EXPERIMENTS.md).
 
 ## 2026-05-22 — Phase 0 started: Open-Meteo sanity check (first code)
 

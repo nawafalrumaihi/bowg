@@ -4,8 +4,8 @@
 BOWG, with a one-line what-we-saw and a "dig deeper" pointer. Append as we go;
 never delete. Reference items by their ID (e.g. "S12").*
 
-This is the science-soak companion to the engineering log ([[LOG]]) and the
-findings narrative ([[BOWG-Phase0-Findings]]). When something here clicks into a
+This is the science-soak companion to the engineering log ([LOG](LOG.md)) and the
+findings narrative ([BOWG-Phase0-Findings](BOWG-Phase0-Findings.md)). When something here clicks into a
 real understanding, that's the point.
 
 How to use it: skim the section that matches what we're doing, follow a "Dig
@@ -48,10 +48,11 @@ Dig deeper: map projections, the cosine-latitude factor, equirectangular grids.
 get its own cell. Bahrain (~15–18 km E–W) never dominates a 25-km cell, so it never
 appears as land. *The central finding of Phase 0.*
 Dig deeper: the **representativeness** problem; sub-grid-scale heterogeneity.
-**S6 — The land–sea mask.** Each cell carries a *fractional* land value (0–1), not a
-binary. Bahrain's cells are 5–18% land. The model's surface energy balance is a
-blend weighted by that fraction → a mostly-sea cell behaves like sea. *We mapped it
-and saw temperature track land fraction almost exactly.*
+**S6 — The land–sea mask.** Each cell carries a *fractional* land value (0–1), but
+ECMWF's model treats any grid box at 0.5 or below as water only (ECMWF parameter
+172). Bahrain's cells are 5–20% land, so to the model they are sea. *Phase 0 saw
+temperature track land fraction; later experiments (E13, E14, E17, E23) showed land
+fraction alone doesn't predict the bias.*
 Dig deeper: ERA5 land-sea mask + sub-grid surface tiling; how models blend surface types.
 
 ## C. Data formats & infrastructure
@@ -104,8 +105,8 @@ Dig deeper: convective boundary layer, sea-breeze circulation, land/sea thermal 
 
 ## E. The diurnal cycle & thermal inertia
 
-**S15 — Heat capacity & why the sea has no "day."** Water stores ~4× the heat of air
-and mixes, so its temperature barely moves day-to-night; land heats and cools fast.
+**S15 — Heat capacity & why the sea has no "day."** Water needs several times more energy than dry land to warm by the same amount,
+and it mixes, so its temperature barely moves day-to-night; land heats and cools fast.
 *We saw ERA5's sea-dominated cell stay ~flat at 34°C all 24h while the real station
 swung 35→41°C.*
 Dig deeper: specific heat capacity, thermal inertia, diurnal temperature range (DTR).
@@ -164,7 +165,7 @@ thresholds (the Gulf is a hotspot in this literature).
 **S23 — The six layers we used.** Open-Meteo (point, key-free reference) · ERA5 0.25°
 (CDS / ARCO) · ERA5-Land 0.1° (CDS) · ERA5 land-sea mask · OBBI METAR (Iowa Mesonet) ·
 Bahrain moat sources (AERONET aerosols, SCE/Bahrain Open Data air quality). *See
-[[BOWG-Phase0-Findings]] for the full ladder and numbers.*
+[BOWG-Phase0-Findings](BOWG-Phase0-Findings.md) for the full ladder and numbers.*
 Dig deeper: each source's licence, cadence, and lag; the Copernicus CDS API; the Iowa
 Environmental Mesonet; NASA AERONET; the Bahrain Open Data Portal.
 

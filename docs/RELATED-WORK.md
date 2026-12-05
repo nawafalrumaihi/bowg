@@ -18,7 +18,7 @@ Summaries marked *AI-read* were produced by an AI reading agent on 2026-12-05. C
 **Status:** read (full), *AI-read*.
 
 - **What:** km-scale models (ICON, IFS-FESOM, ~9 km) vs ERA5 vs 85 Arabian Peninsula stations, 1990–2019, using extreme **wet-bulb** temperature (TW99).
-- **Found:** ERA5 underestimates extreme humid heat by ~1–3 °C, and by more than 4 °C locally on the eastern and southern Persian Gulf coasts. Averaging a 13 km field up to coarser grids lowers coastal extremes by 2–4 °C, up to 8 °C locally.
+- **Found:** ERA5 underestimates extreme humid heat by ~1–3 °C, and by more than 4 °C locally on the eastern and southern Gulf coasts. Averaging a 13 km field up to coarser grids lowers coastal extremes by 2–4 °C, up to 8 °C locally.
 - **Mechanism:** coarse grids, station-vs-cell elevation, coastal exposure, moist onshore flow and sea breezes off shallow warm seas.
 - **Relation to BOWG:** independent support for BOWG's diagnosis that coarse cells blend coast with sea and erase coastal extremes. Wet-bulb, not dry-bulb; no correction offered. A key reference if BOWG adds a heat-stress index.
 

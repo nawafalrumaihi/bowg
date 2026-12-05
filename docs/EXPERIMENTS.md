@@ -1,12 +1,11 @@
 # BOWG — Experiment Log
 
 *A lab notebook. One entry per experiment: the question, what we did, what came
-back, and what we concluded. Reproducible — every entry names its script, data,
-and command. Append new entries at the bottom; never rewrite an old result (if a
+back, and what we concluded. Every entry from E13 on names its script and command; the scripts for E01, E02, E04, E05 and E07–E10 were not preserved, and predictions were recorded before results only from E13 on. Append new entries at the bottom; never rewrite an old result (if a
 later run changes it, add a new entry that supersedes).*
 
-Companion docs: [[LOG]] (chronological session journal) · [[DECISIONS]]
-(architecture choices) · [[BOWG-Phase0-Findings]] (narrative) · [[STUDYLIST]]
+Companion docs: [LOG](LOG.md) (chronological session journal) · [DECISIONS](DECISIONS.md)
+(architecture choices) · [BOWG-Phase0-Findings](BOWG-Phase0-Findings.md) (narrative) · [STUDYLIST](STUDYLIST.md)
 (concepts). This file is the **evidence trail**: every number we trust traces to
 an entry here.
 
@@ -22,7 +21,7 @@ gitignored; scripts + this log are the durable record.
 - **Result:** the numbers.
 - **Verdict:** what we concluded + any decision it triggered.
 - **Reproduce:** the command.
-- **Caveats / links:** honest limits; pointers to [[DECISIONS]], STUDYLIST IDs.
+- **Caveats / links:** honest limits; pointers to [DECISIONS](DECISIONS.md), STUDYLIST IDs.
 ```
 
 ## Summary
@@ -39,6 +38,17 @@ gitignored; scripts + this log are the durable record.
 | E08 | Hour-of-day correction | Test RMSE 3.15 → 1.20 °C out-of-sample |
 | E09 | Feature-based correction | 1.20 → 1.15 °C only: residual is external |
 | E10 | Bahrain Open Data station survey | Temp is national-only; 5–7 spatial stations are air-quality-only |
+| E13 | Retrain on OBBI's own cell | 1.25 °C on one test summer; land fraction alone doesn't predict the bias |
+| E14 | Regional transfer (Dhahran, Doha) | Transfer halves error at Dhahran, doubles it at Doha |
+| E15 | Ten summers, leave-one-year-out | Honest RMSE 1.35 °C (1.24–1.56 by year) vs 3.19 raw |
+| E16 | Hot tail: mean bias vs quantile mapping | Mean bias wins (1.35 vs 1.51 °C); the hot-hour miss was mostly a metric artifact |
+| E17 | Model side or thermometer side? | The difference between stations is in ERA5, not the thermometers |
+| E18 | Why ERA5's Doha box runs hotter | Over OBBI, ERA5 behaves like sea (Bowen ratio ~0, air too humid) |
+| E19 | BOWG vs Open-Meteo | Same hours 2017–2025: raw 3.22, Open-Meteo 1.75, BOWG 1.36 °C |
+| E20 | BOWG's correction on the 9 km IFS | 1.35–1.37 °C: same as BOWG on ERA5 |
+| E21 | Average of corrected ERA5 and IFS | 1.22 °C, better than either in every summer |
+| E22 | ERA5 vs satellite sea temperature | ERA5's sea is right around Bahrain (bias ≤ 0.24 °C) |
+| E23 | ERA5's land-sea mask vs the real coastline | Mask ≤ 20% land everywhere; one cell is really 55% land |
 
 ---
 
@@ -46,8 +56,8 @@ gitignored; scripts + this log are the durable record.
 - **Question:** what does real Bahrain summer temperature look like, fast, with no account?
 - **Method:** `phase0/sanity_check_openmeteo.py`. Open-Meteo archive API (ERA5-derived), Manama point, 15–22 Jul 2023, hourly 2m temp/RH/apparent.
 - **Result:** peak 35.7 °C; "feels like" 42.9 °C at 75% RH. All temps in plausible range.
-- **Verdict:** plausible numbers; adopt Open-Meteo as a validation reference, not a source ([[DECISIONS]]). 35.7 °C looked suspiciously low → flagged marine smearing.
-- **Reproduce:** `.venv/bin/python phase0/sanity_check_openmeteo.py`
+- **Verdict:** plausible numbers; adopt Open-Meteo as a validation reference, not a source ([DECISIONS](DECISIONS.md)). 35.7 °C looked suspiciously low → flagged marine smearing.
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/sanity_check_openmeteo.py`)
 - **Caveats:** point JSON, not gridded; same ERA5 limitation as everything downstream.
 
 ## E02 — ERA5 0.25° gridded pull + validation            (2026-05-22)
@@ -55,14 +65,14 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/fetch_era5_bahrain.py`. CDS `reanalysis-era5-single-levels`, 2m temp, box 24–27 N/49–52 E, 15–22 Jul 2023. Opened in xarray, K→C.
 - **Result:** 13×13 @ 0.25°. Manama cell peak 36.1 °C (Open-Meteo +0.4 °C). Domain peak 49.5 °C inland; 16.1 °C spread across the box.
 - **Verdict:** pipeline correct (independent agreement). Marine-smear quantified.
-- **Reproduce:** `.venv/bin/python phase0/fetch_era5_bahrain.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/fetch_era5_bahrain.py`)
 - **Caveats:** needs `~/.cdsapirc` + ERA5 licence accepted. STUDYLIST S1–S4.
 
 ## E03 — ARCO-ERA5 public-Zarr verification            (2026-05-22)
 - **Question:** does Google's public ARCO-ERA5 Zarr match our CDS pull (i.e., can we skip building ingestion)?
 - **Method:** `phase0/verify_arco_era5.py`. `xarray.open_zarr` on `gs://gcp-public-data-arco-era5/...`, anonymous, same cell/window.
 - **Result:** 36.1 °C, −0.04 °C vs our CDS pull. Opened in 6.9 s, 273 vars, no GCP account.
-- **Verdict:** shortcut is real → consume ARCO, mirror Gulf subset, drop bespoke ingestion ([[DECISIONS]]). Added `gcsfs`.
+- **Verdict:** shortcut is real → consume ARCO, mirror Gulf subset, drop bespoke ingestion ([DECISIONS](DECISIONS.md)). Added `gcsfs`.
 - **Reproduce:** `.venv/bin/python phase0/verify_arco_era5.py`
 - **Caveats:** spatially-chunked → efficient for maps, not long point series. STUDYLIST S9–S11.
 
@@ -71,7 +81,7 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/land_sea_mask_grid.py`. ERA5 land fraction + peak temp over the Gulf box, from ARCO.
 - **Result:** Bahrain cells 5–18% land, read 34–36 °C (= sea); 100%-land Saudi/Qatar cells read 47–49 °C. Temperature ≈ readout of land fraction.
 - **Verdict:** widening captures Saudi/Qatari land, never Bahraini. At 0.25° the island never dominates a cell — a hard resolution ceiling.
-- **Reproduce:** `.venv/bin/python phase0/land_sea_mask_grid.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/land_sea_mask_grid.py`)
 - **Caveats:** land-sea mask read at a real timestamp (1900 floor is empty). STUDYLIST S5–S6.
 
 ## E05 — ERA5-Land 0.1° probe            (2026-05-22)
@@ -79,14 +89,14 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/fetch_era5land_bahrain.py`. CDS `reanalysis-era5-land`, 0.1°, same window.
 - **Result:** only 6 land cells over the island; LAND peak 38.5 °C (+2.4 vs 0.25°), still ~11 °C below mainland.
 - **Verdict:** helps but doesn't solve — ERA5-Land refines the surface but inherits ERA5's coarse atmosphere (land-surface ≠ atmospheric downscaling).
-- **Reproduce:** `.venv/bin/python phase0/fetch_era5land_bahrain.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/fetch_era5land_bahrain.py`)
 - **Caveats:** OBBI not yet involved. STUDYLIST S13–S14.
 
 ## E06 — OBBI ground truth + moat accessibility recon            (2026-05-22)
 - **Question:** what does a real Bahraini thermometer read, and is local observation data obtainable?
 - **Method:** `phase0/fetch_obbi_metar.py` (Iowa Mesonet, OBBI, same window) + web recon of Bahrain Met / AERONET / SCE air quality.
 - **Result:** OBBI peak **44.0 °C** (ERA5 +7.9, ERA5-Land +5.5). Noon 42 °C / 17 °C dewpoint ≈ 24% RH (ERA5 implied 55–75%). 3/4 moat sources openly accessible.
-- **Verdict:** the 8 °C gap is the project thesis, measured. Adopt OBBI METAR as ground truth/calibration source; moat moves Phase 4 → Phase 1 ([[DECISIONS]]).
+- **Verdict:** the 8 °C gap is the project thesis, measured. Adopt OBBI METAR as ground truth/calibration source; moat moves Phase 4 → Phase 1 ([DECISIONS](DECISIONS.md)).
 - **Reproduce:** `.venv/bin/python phase0/fetch_obbi_metar.py`
 - **Caveats:** OBBI is coastal → under-reads the interior. STUDYLIST S17–S18, S21.
 
@@ -95,7 +105,7 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/diurnal_bias.py`. 24-hour climatology at OBBI: OBBI vs ERA5 vs ERA5-Land.
 - **Result:** ERA5 bias ~0 at dawn (+0.2 °C at 5h local) → −6.2 °C at 2 p.m.; 6.4 °C swing. ERA5 cell ~flat (33.8–34.4 °C) all day; station swings 34.6→40.6 °C.
 - **Verdict:** the bias is a *missing diurnal cycle*, not an offset (sea heat capacity damps the day). A flat correction can't work. STUDYLIST S15–S16.
-- **Reproduce:** `.venv/bin/python phase0/diurnal_bias.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/diurnal_bias.py`)
 - **Caveats:** single 8-day window; superseded as a *correction* by E08's trained version.
 
 ## E08 — Hour-of-day bias correction (train/test)            (2026-05-22)
@@ -103,7 +113,7 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/fetch_era5_summers.py` + `bias_correction_experiment.py`. Train JJA 2022, test JJA 2023, 2208 hrs each. ERA5 at OBBI cell vs OBBI obs.
 - **Result:** test RMSE raw 3.15 → flat 2.10 → **hour-of-day 1.20 °C**; MAE 2.44 → 0.91; bias zeroed. 62% cut vs raw, 43% vs flat.
 - **Verdict:** generalizes across years (no leakage). But per-station only; ~1.2 °C residual remains. STUDYLIST S24–S26.
-- **Reproduce:** `.venv/bin/python phase0/fetch_era5_summers.py && .venv/bin/python phase0/bias_correction_experiment.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/fetch_era5_summers.py && .venv/bin/python phase0/bias_correction_experiment.py`)
 - **Caveats:** corrects ERA5 *at OBBI*, does not transfer to the island interior.
 
 ## E09 — Feature-based correction (does ERA5 explain its own residual?)            (2026-05-22)
@@ -111,7 +121,7 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/fetch_era5_covars_summers.py` + `feature_bias_correction.py`. OLS (numpy), ERA5-derived predictors only (no station obs, to keep spatial transfer possible). Same 2022→2023 split.
 - **Result:** hour-of-day 1.20 → feature model **1.15 °C RMSE (+5% only)**. Coeffs: dry clear afternoons grow the bias (+0.21), windy afternoons shrink it (−0.20) — small.
 - **Verdict:** the residual is **external** — not in ERA5. Independent observations (the moat) are *required*, not optional, to go further. Decisive negative result. STUDYLIST S29.
-- **Reproduce:** `.venv/bin/python phase0/fetch_era5_covars_summers.py && .venv/bin/python phase0/feature_bias_correction.py`
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/fetch_era5_covars_summers.py && .venv/bin/python phase0/feature_bias_correction.py`)
 - **Caveats:** linear model; a nonlinear one (sklearn, not yet added) might gain a little, but headroom looks small.
 
 ---
@@ -121,8 +131,8 @@ gitignored; scripts + this log are the durable record.
 - **Method:** `phase0/survey_bahrain_opendata.py` (catalog scan, 493 datasets) + `phase0/survey_bahrain_weather_detail.py` (inspect weather/AQ datasets). Portal: data.gov.bh, OpenDataSoft Explore API v2.1.
 - **Result:** Temperature/humidity/wind/rainfall exist but **national monthly aggregates only** (no station field; temp 2011–2025, rainfall 2005–2025). Per-station datasets are **air-quality only** (5 stations monthly / 7 yearly: Asker, Awali, Bahrain Fort, Gallali, Sitra, Central Store, Hidd) reporting pollutants (SO₂/NO₂/PM/O₃, µg/m³), annual/monthly means — **no temperature/met fields**.
 - **Verdict:** open portal gives **no additional spatial temperature anchors**. Hourly air temp is still effectively OBBI-only → leave-one-station-out not yet possible from open data. Bahrain is **under-instrumented in *open* temperature data** (itself a finding / argument for BOWG).
-- **Reproduce:** `.venv/bin/python phase0/survey_bahrain_opendata.py && .venv/bin/python phase0/survey_bahrain_weather_detail.py`
-- **Leads opened:** (1) the 5–7 SCE air-quality stations are real located points and AQ monitors usually log met internally → a targeted SCE request could unlock spatial temperature; (2) check Iowa Mesonet for additional BH METAR stations (E10b); (3) raises priority of satellite thermal (E11). National monthly temp series = useful aggregate cross-check. *(Caveat: survey script's "SPATIAL" heuristic false-fired on the Arabic month field `shhr`.)*
+- **Reproduce:** *script not preserved* (was `.venv/bin/python phase0/survey_bahrain_opendata.py && .venv/bin/python phase0/survey_bahrain_weather_detail.py`)
+- **Leads opened:** (1) the 5–7 SCE air-quality stations are real located points; air-quality monitors often also record weather variables, so a data-sharing request could add spatial temperature (unverified); (2) check Iowa Mesonet for additional BH METAR stations (E10b); (3) raises priority of satellite thermal (E11). National monthly temp series = useful aggregate cross-check. *(Caveat: survey script's "SPATIAL" heuristic false-fired on the Arabic month field `shhr`.)*
 
 ## E13 — Retrain on OBBI's own cell (domain-bug fix)            (2026-12-03)
 - **Question:** the Phase 1 model was trained on cell 26.00/50.50, but OBBI snaps to 26.25/50.75. Does retraining on the station's own cell change the correction?
@@ -228,12 +238,13 @@ gitignored; scripts + this log are the durable record.
 - **Caveats:** MUR is an interpolated analysis, smoother than raw satellite pixels near coasts; Natural Earth's coastline is coarse and may miss recent reclamation; both datasets are foundation SST (no afternoon skin warming); 09 UTC daily only.
 
 ## E23 — Does ERA5's land-sea mask put Bahrain's land where it really is?            (2026-12-05)
-- **Question:** the landing-page map labelled each cell with ERA5's sea share, but the drawn coastline visibly disagreed (the maintainer spotted it: the cell over Zallaq and Hamala looked half land, not 18%). How does ERA5's land fraction compare with the real coastline, cell by cell?
+- **Question:** the landing-page map labelled each cell with ERA5's sea share, but the drawn coastline visibly disagreed (the maintainer spotted it: the cell over Zallaq and Awali looked half land, not 18%). How does ERA5's land fraction compare with the real coastline, cell by cell?
 - **Predictions:** none recorded; this was measured as soon as the mismatch was noticed.
 - **Method:** `phase1/experiment_coastline_vs_mask.py`. ERA5 `land_sea_mask` (ARCO, 2023-07-01) vs the share of each 0.25° cell (centred on its grid point) inside Bahrain's geoBoundaries ADM0 outline (OpenStreetMap-derived, includes reclaimed land), sampled 120 × 120.
 - **Result (land share, ERA5 vs real):** 26.25 N 50.50 E 11% vs 35%; 26.25 N 50.75 E (OBBI) 11% vs 7%; 26.00 N 50.50 E 18% vs **55%**; 26.00 N 50.75 E 20% vs **1%**; 25.75 N 50.50 E 5% vs 5%; 25.75 N 50.75 E 13% vs 6%. Total over the six cells: ERA5 0.78 cells of land, real 1.09.
-- **Verdict:** ERA5 doesn't only under-count Bahrain's land (about 30% less in total); it smears it. The cell that is really half land gets 18%, while a cell of open sea east of Sitra gets 20%. The likely cause is that ERA5 works on a coarser native grid (~31 km) and is interpolated to 0.25°, blurring the coastline. So "ERA5 treats Bahrain as X% sea" understates the problem in the west and overstates land elsewhere. Consistent with E13: land fraction alone does not predict a cell's bias.
+- **Verdict:** ERA5 doesn't only under-count Bahrain's land (about 30% less in total); it smears it. The cell that is really half land gets 18%, while a cell of open sea south-east of Sitra gets 20%. The likely cause is that ERA5 works on a coarser native grid (~31 km) and is interpolated to 0.25°, blurring the coastline. So "ERA5 treats Bahrain as X% sea" understates the problem in the west and overstates land elsewhere. Consistent with E13: land fraction alone does not predict a cell's bias.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_coastline_vs_mask`
+- **Addendum (same day, from the pre-launch audit):** ECMWF's definition of the land-sea mask (parameter 172) says grid boxes with a value of 0.5 or below "can only be comprised of a water surface". Every Bahrain cell is 20% or less, so in the model's physics Bahrain is very likely treated as water, not as a land-sea blend. This fits E18 (sea-like energy budget over OBBI). The 18% vs 20% contrast shows how blurred the mask is, but it does not drive the physics. Caveat: the 0.25° values are interpolated from the ~31 km native grid, where the threshold applies.
 - **Caveats:** OSM coastline as of January 2023 (later reclamation missing); the ADM0 outline is land only, but small piers or causeways count as land; the interpolation explanation is inferred, not checked against ERA5's native grid.
 
 ## Planned (not yet run)
@@ -241,7 +252,7 @@ gitignored; scripts + this log are the durable record.
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
 than OBBI (e.g. Sakhir / other airfields)? Cheap query; each adds a free hourly anchor.
 
-**E11 — Open satellite thermal over Bahrain.  ← NEXT SESSION.** Question: does open
+**E11 — Open satellite thermal over Bahrain.** Question: does open
 EO thermal data resolve the island as distinct land, and how does satellite *skin*
 temp relate to OBBI *air* temp? Approach (**decided route: Microsoft Planetary
 Computer** — open STAC, no account, via `pystac-client` + `odc-stac`/`rioxarray`):
@@ -257,4 +268,4 @@ decision. Prerequisite for E12.
 stations (true air temp) + satellite (spatial pattern) be fused into an
 uncertainty-quantified estimate across the ungauged island? Approach: combine the
 three, validate with leave-one-station-out + temporal holdout (no leakage). This is
-the research core — see [[BOWG-Vision]]. Likely needs `sklearn` (decision pending).
+the research core — see [BOWG-Vision](BOWG-Vision.md). Likely needs `sklearn` (decision pending).

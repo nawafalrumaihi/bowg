@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BOWG: Bahrain Open Weather Gateway</title>
-<meta name="description" content="Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer. Work in progress.">
+<meta name="description" content="ERA5, a widely used global climate dataset, sees Bahrain as open sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer. Work in progress.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bowg.dev/">
+<meta property="og:title" content="BOWG: Bahrain Open Weather Gateway">
+<meta property="og:description" content="ERA5, a widely used global climate dataset, sees Bahrain as open sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer. Work in progress.">
+<meta property="og:image" content="https://bowg.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23257de0'/%3E%3Cpath d='M13 7c3 1 4 5 3 9s1 7 2 9c-3 0-6-3-6-8s-2-6-1-10z' fill='%23e8dcc2'/%3E%3C/svg%3E">
 <style>
   :root {
     color-scheme: light;
@@ -94,10 +103,10 @@
   <div class="wip" role="note"><strong>Work in progress.</strong> BOWG is an early research prototype, built in the open. Its correction is validated at one station, in summer only. <a href="https://github.com/nawafalrumaihi/bowg">Follow along or give feedback on GitHub</a>.</div>
 
   <h1>Bahrain Open Weather Gateway</h1>
-  <p class="lede">Global weather data sees Bahrain as mostly sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer, and says how far to trust the result.</p>
+  <p class="lede">ERA5, a widely used global climate dataset, sees Bahrain as open sea, so it reads summer afternoons several degrees too cool. BOWG corrects it against a real Bahraini thermometer, and says how far to trust the result.</p>
 
   <h2>The problem</h2>
-  <p class="sub">ERA5, the global dataset most weather apps and researchers build on, divides the world into cells about 28 km across. Bahrain is about 15 km wide.</p>
+  <p class="sub">ERA5, the global reanalysis behind much climate research and many historical-weather services, is published on a grid of squares about 25–28 km across. Bahrain's main island is about 15 km wide.</p>
   <div class="two">
     <div class="panel">
       <h3>Bahrain under ERA5's grid</h3>
@@ -106,15 +115,15 @@
         <button type="button" data-view="real" aria-pressed="true">Real Bahrain</button>
         <button type="button" data-view="era5" aria-pressed="false">What ERA5 sees</button>
       </div>
-      <svg id="map" role="img" aria-labelledby="mapdesc"><desc id="mapdesc">Bahrain's islands drawn under six ERA5 grid cells. ERA5 blurs the coastline. The cell over Zallaq, Hamala and Awali is 55 percent land in reality but 18 percent land in ERA5, while a cell of open sea east of Sitra gets 20 percent land. The airport thermometer sits in a cell that ERA5 treats as 89 percent sea.</desc></svg>
-      <p class="cap" style="margin-top:8px">Each square is one ERA5 cell (0.25°, about 28 km). ERA5 blurs the coastline: the cell over Zallaq and Awali is about half land, but ERA5 counts 18%, while open sea east of Sitra gets 20%. Coastline © OpenStreetMap contributors (ODbL), via geoBoundaries.</p>
+      <svg id="map" role="img" aria-labelledby="mapdesc"><desc id="mapdesc">Bahrain's islands drawn under six ERA5 grid cells. The cell over Zallaq and Awali is 55 percent land in reality but 18 percent in ERA5's land-sea mask, while a cell of open sea south-east of Sitra gets 20 percent. No cell over Bahrain is above 20 percent land, and ECMWF's model treats any cell that is half land or less as water, so to ERA5 Bahrain is open sea.</desc></svg>
+      <p class="cap" style="margin-top:8px">Each square is one ERA5 cell (0.25°). The cell over Zallaq and Awali is about half land, but ERA5's mask counts 18%, while open sea south-east of Sitra gets 20%. ECMWF's model treats any cell that is half land or less as water, so to ERA5 Bahrain is open sea. Coastline © OpenStreetMap contributors (ODbL), via geoBoundaries.</p>
     </div>
     <div class="panel">
       <h3>An average summer day at the airport</h3>
       <p class="cap">Mean temperature by hour, June–August 2016–2025 (°C, Bahrain time)</p>
       <div class="legend"><span><i class="key k3"></i>Thermometer</span><span><i class="key k1"></i>Global data (ERA5)</span></div>
       <div class="chart" id="meanChart"></div>
-      <p class="note">The sea barely warms during the day, so ERA5's mostly-sea cell stays near 34 °C while the land heats to about 39 °C. At night the two nearly agree.</p>
+      <p class="note">ERA5 puts sea air over the airport. The sea barely warms during the day, so ERA5 stays near 34 °C while the land heats to about 39 °C. At night the two nearly agree.</p>
       <details><summary>Show as a table</summary><div id="meanTable"></div></details>
     </div>
   </div>
@@ -131,12 +140,13 @@
   </div>
 
   <h2>How accurate is it?</h2>
-  <p class="sub">Tested at the airport on ten summers, each predicted by a correction trained on the other nine:</p>
+  <p class="sub">Tested at the airport on the same summer hours, 2017–2025. Each summer is predicted by a correction trained on the other summers:</p>
   <div class="stat">
-    <div><div class="n">3.19 °C</div><div class="l">typical error of raw ERA5</div></div>
-    <div><div class="n" style="color:var(--accent)">1.35 °C</div><div class="l">typical error after BOWG's correction</div></div>
-    <div><div class="n">1.75 °C</div><div class="l">Open-Meteo's historical archive, same hours (2017–2025)</div></div>
+    <div><div class="n">3.22 °C</div><div class="l">typical error of raw ERA5</div></div>
+    <div><div class="n" style="color:var(--accent)">1.36 °C</div><div class="l">typical error after BOWG's correction</div></div>
+    <div><div class="n">1.75 °C</div><div class="l">Open-Meteo's default historical data (ECMWF's 9 km IFS model)</div></div>
   </div>
+  <p class="note">Not a like-for-like contest: BOWG is tuned to this station and Open-Meteo isn't. Applying BOWG's correction to the same 9 km model gives about the same error, 1.37 °C (<a href="https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md">E19–E20</a>).</p>
 
   <h2>Try it</h2>
   <div class="panel">
@@ -170,6 +180,7 @@
   <footer>
     <p><a href="https://github.com/nawafalrumaihi/bowg">Source code, method and experiments on GitHub</a> · <a href="/docs">API documentation</a> · Raw JSON: <code>/point?lat=…&amp;lon=…&amp;time=…</code></p>
     <p>ERA5 by ECMWF for the Copernicus Climate Change Service, read through Google's ARCO-ERA5. Contains modified Copernicus Climate Change Service information (2016–2026); neither the European Commission nor ECMWF is responsible for any use made of it. Airport observations by Bahrain's Meteorological Directorate, via the Iowa Environmental Mesonet. Coastline © OpenStreetMap contributors (ODbL), via geoBoundaries. <a href="https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md">Full credits</a>.</p>
+    <p><strong>Cite:</strong> Alrumaihi, N. Bahrain Open Weather Gateway (BOWG), <a href="https://github.com/nawafalrumaihi/bowg/blob/main/CITATION.cff">citation file</a>. <strong>Contact:</strong> <a href="mailto:hello@bowg.dev">hello@bowg.dev</a>, or <a href="https://github.com/nawafalrumaihi/bowg/issues">open an issue</a>.</p>
     <p>Code MIT, docs and data CC BY 4.0. Built by Nawaf Alrumaihi with Claude Code.</p>
   </footer>
 </main>
@@ -193,12 +204,11 @@ const DATA = {"mean":{"era5":[33.6,33.6,33.5,33.4,33.4,33.4,33.3,33.4,33.5,33.6,
     const path = (ring) => "M" + ring.map(([lo, la]) => X(lo).toFixed(1) + "," + Y(la).toFixed(1)).join("L") + "Z";
     const box = (c) => ({ x0: X(c.lon - 0.125), x1: X(c.lon + 0.125), y0: Y(c.lat + 0.125), y1: Y(c.lat - 0.125) });
     el("rect", { x: 0, y: 0, width: MW, height: MH, fill: "var(--sea)", rx: 6 }, svg);
-    // ERA5's view: each cell is one blend of land and sea, mixed by its land share
+    // ERA5's view: ECMWF's model treats any cell that is half land or less as water
     const gEra = el("g", { class: "layer" }, svg);
     for (const c of DATA.cells) {
       const b = box(c);
-      el("rect", { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 }, gEra)
-        .style.fill = `color-mix(in srgb, var(--land) ${c.land_era5}%, var(--sea))`;
+      el("rect", { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0, fill: "var(--sea)" }, gEra);
     }
     // The real coastline (OpenStreetMap via geoBoundaries)
     const gReal = el("g", { class: "layer" }, svg);
@@ -211,7 +221,8 @@ const DATA = {"mean":{"era5":[33.6,33.6,33.5,33.4,33.4,33.4,33.3,33.4,33.5,33.6,
       const b = box(c), cx = (b.x0 + b.x1) / 2;
       el("rect", { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0, fill: "none", stroke: "var(--cell)", "stroke-width": 1 }, svg);
       labels.push({ c, a: txt(svg, cx, b.y0 + 18, "", { "text-anchor": "middle", class: "t-strong" }),
-                       b: txt(svg, cx, b.y0 + 33, "", { "text-anchor": "middle" }) });
+                       b: txt(svg, cx, b.y0 + 33, "", { "text-anchor": "middle" }),
+                       d: txt(svg, cx, b.y0 + 47, "", { "text-anchor": "middle" }) });
     }
     const sx = X(DATA.station[0]), sy = Y(DATA.station[1]);
     el("circle", { cx: sx, cy: sy, r: 4.5, fill: "var(--text-primary)", stroke: "var(--sea)", "stroke-width": 2 }, svg);
@@ -222,11 +233,12 @@ const DATA = {"mean":{"era5":[33.6,33.6,33.5,33.4,33.4,33.4,33.3,33.4,33.5,33.6,
       const era = view === "era5";
       gEra.style.opacity = era ? 1 : 0; gGhost.style.opacity = era ? 1 : 0; gReal.style.opacity = era ? 0 : 1;
       for (const l of labels) {
-        l.a.textContent = (era ? l.c.land_era5 : l.c.land_real) + "% land";
-        l.b.textContent = era ? "Really " + l.c.land_real + "%" : "ERA5: " + l.c.land_era5 + "%";
+        l.a.textContent = era ? "Treated as sea" : l.c.land_real + "% land";
+        l.b.textContent = era ? "ERA5 mask: " + l.c.land_era5 + "%" : "ERA5: " + l.c.land_era5 + "%";
+        l.d.textContent = era ? "Really: " + l.c.land_real + "%" : "";
       }
       cap.textContent = era
-        ? "ERA5 gives each cell one blend of land and sea, by its land share. Dashed: the real coastline."
+        ? "ECMWF's model treats any cell that is half land or less as water. None over Bahrain is above 20%. Dashed: the real coastline."
         : "How much of each cell is really land, and what ERA5 assumes";
       buttons.forEach((bt) => bt.setAttribute("aria-pressed", String(bt.dataset.view === view)));
     };
