@@ -21,7 +21,7 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 **Context:** The marine experiments (E22 onward) need an independent, fine-scale measurement of sea-surface temperature around Bahrain to check ERA5's.
 **Decision:** Use the GHRSST MUR L4 analysis (0.01°, daily, 2002–present; JPL/NASA), fetched as NetCDF subsets from NOAA CoastWatch ERDDAP (`jplMURSST41`) with `requests` and read with `xarray`. No new dependency. Experiment-only: nothing served by the API uses it. Only a lat/lon box around Bahrain is sent.
 **Status:** Accepted
-**Consequences:** One more external service the experiments depend on (cached locally, gitignored). MUR is itself an interpolated analysis, not raw satellite pixels: near coasts and under cloud it is partly interpolated, so it is a reference, not ground truth. Credit per its acknowledgement attribute.
+**Consequences:** One more external service the experiments depend on (cached locally, gitignored). MUR is itself an interpolated analysis, not raw satellite pixels: near coasts and under cloud it is partly interpolated, so it is a reference, not ground truth. Credit per its acknowledgement attribute. **Addendum (same day):** MUR has no land mask for Bahrain (E22), so Bahrain's islands are masked with **Natural Earth 10 m land polygons** (public domain, fetched once from the natural-earth-vector GitHub repo, cached and gitignored; point-in-polygon done in numpy, no new dependency). Natural Earth's outline is coarse and may miss recent land reclamation.
 
 ---
 

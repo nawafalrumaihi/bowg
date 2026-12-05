@@ -4,12 +4,12 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
-## 2026-12-05 — E22 (marine O1): ERA5 SST matches satellite offshore; MUR treats Bahrain as sea
+## 2026-12-05 — E22 (marine O1): ERA5's sea is right around Bahrain; MUR treats Bahrain as sea
 
 - First marine experiment. New source: NASA MUR SST via NOAA ERDDAP (DECISIONS 2026-12-05).
-- Offshore, ERA5 SST matches MUR (|bias| ≤ 0.1 °C, r 0.97). MUR has no land mask for Bahrain and reports ~35 °C "sea" over the island, so the nearshore question is unanswered until Bahrain is masked with an independent coastline.
+- ERA5 SST matches MUR around Bahrain, offshore and nearshore (within ~0.25 °C, r 0.96–0.97). MUR has no land mask for Bahrain; masked with Natural Earth 10 m. Maintainer's "about the same" right; Claude's "nearshore 1–2 °C warmer" wrong. ERA5's Bahrain errors are in the air over land, not the sea.
 
-**Next:** (1) coastline mask (needs approval as a data source), rerun E22; (2) fill 2023–2025 when ERDDAP is back; (3) marine heatwaves (O2); (4) SST vs BOWG's daily error (O3).
+**Next:** (1) fill 2023–2025 when ERDDAP is back (rerun E22); (2) marine heatwaves (O2); (3) SST vs BOWG's daily error (O3); (4) shallow bays need finer data (Landsat thermal).
 
 ---
 

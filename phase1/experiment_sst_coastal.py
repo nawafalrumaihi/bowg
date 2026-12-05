@@ -10,12 +10,18 @@ Compares, JJA 2016-2025, daily at 09 UTC, in a box around Bahrain:
 2. Per MUR pixel: MUR minus the ERA5 value of the cell it sits in, binned by
    distance to land (land = where MUR has no data).
 
+MUR has no land mask for Bahrain (it reports "sea" temperature over the
+island), so Bahrain's islands are masked using Natural Earth 10 m land polygons
+(public domain; see DECISIONS 2026-12-05). Saudi Arabia and Qatar are already
+masked in MUR.
+
 Both are foundation SSTs (no afternoon skin warming), so they are comparable.
 Caches per summer under phase1/cache/ (gitignored). Only the box is sent.
 
 Run:  .venv/bin/python -m phase1.experiment_sst_coastal
 """
 
+import json
 import time
 import pathlib
 import numpy as np
@@ -29,6 +35,39 @@ LAT0, LAT1, LON0, LON1 = 25.6, 26.7, 50.2, 51.0
 ARCO_URL = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc"
 KM_PER_DEG = 111.2
+NE_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/"
+          "geojson/ne_10m_land.geojson")
+
+
+def bahrain_polygons() -> list[np.ndarray]:
+    """Natural Earth land rings lying entirely inside the box (Bahrain's islands)."""
+    out = CACHE / "ne" / "ne_10m_land.geojson"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        r = requests.get(NE_URL, timeout=300)
+        r.raise_for_status()
+        out.write_bytes(r.content)
+    rings = []
+    for f in json.loads(out.read_text())["features"]:
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            ring = np.asarray(poly[0])
+            if (ring[:, 0].min() > LON0 and ring[:, 0].max() < LON1
+                    and ring[:, 1].min() > LAT0 and ring[:, 1].max() < LAT1):
+                rings.append(ring)
+    return rings
+
+
+def inside(ring: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Even-odd ray casting: is each (x, y) inside the polygon ring?"""
+    res = np.zeros(x.shape, bool)
+    x0, y0 = ring[:-1, 0], ring[:-1, 1]
+    x1, y1 = ring[1:, 0], ring[1:, 1]
+    for a, b, c, d in zip(x0, y0, x1, y1):
+        cross = (b > y) != (d > y)
+        xi = a + (y - b) * (c - a) / np.where(d == b, np.inf, d - b)
+        res ^= cross & (x < xi)
+    return res
 
 
 def era5_sst(year: int) -> xr.DataArray:
@@ -83,6 +122,14 @@ def main() -> None:
         except requests.RequestException as e:
             print(f"  MUR {y}: skipped ({type(e).__name__}); rerun later to fill in")
     mur = xr.concat(murs, "time")
+    lo2, la2 = np.meshgrid(mur.longitude.values, mur.latitude.values)
+    rings = bahrain_polygons()
+    bh = np.zeros(lo2.shape, bool)
+    for ring in rings:
+        bh |= inside(ring, lo2, la2)
+    print(f"Bahrain masked from Natural Earth: {len(rings)} islands, {bh.sum()} MUR pixels "
+          f"(MUR's own mean there: {float(mur.mean('time').values[bh].mean()):.2f} C, i.e. fake 'sea')")
+    mur = mur.where(~bh)
     days = np.intersect1d(era.time.values, mur.time.values)
     era, mur = era.sel(time=days), mur.sel(time=days)
     yrs = sorted(set(pd.DatetimeIndex(days).year))
