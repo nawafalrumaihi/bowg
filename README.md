@@ -24,6 +24,8 @@ That isn't a broken model. ERA5 works on a ~28 km grid, and Bahrain is about 15 
 | One flat offset | 2.23 °C |
 | **BOWG hour-of-day correction** | **1.35 °C** (1.24–1.56 by year) |
 
+Against the free Open-Meteo historical archive's default at OBBI (the ~9 km ECMWF IFS analysis), on the same hours of summers 2017–2025: Open-Meteo **1.75 °C**, BOWG **1.36 °C**. The finer model gets afternoons nearly right but runs ~1.8 °C too cold at night; BOWG corrects every hour ([E19](docs/EXPERIMENTS.md)).
+
 ## Quickstart
 
 Needs Python 3.11. The trained model is in the repo, so no data download is needed to run the API.

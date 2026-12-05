@@ -185,6 +185,15 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_land_surface`
 - **Caveats:** one summer; ERA5 fluxes are box averages, so the sea part of each box dominates its latent heat; ARCO's 0.25° fields are regridded, so static fields may be interpolated.
 
+## E19 — Does BOWG beat Open-Meteo, what most people already use?            (2026-12-05)
+- **Question:** at OBBI, is BOWG's corrected series more accurate than the free Open-Meteo historical archive?
+- **Predictions (recorded before the result):** maintainer: Open-Meteo does **worse**, "since we still haven't resolved the core problem". Claude: Open-Meteo **matches or comes close** (RMSE 1.3–1.8 °C), assuming its default blends in ERA5-Land.
+- **Method:** `phase1/experiment_openmeteo_benchmark.py`. OBBI, JJA 2016–2025, hourly, against the station. Raw ERA5 (ARCO); BOWG scored leave-one-year-out; Open-Meteo archive models `best_match` (default), `era5_land`, `era5`, `ecmwf_ifs` (~9 km, from 2017). Scored on shared hours (2017–2025, 19,868 h).
+- **Result (RMSE / afternoon bias / 04:00-local bias, °C):** raw ERA5 3.22 / −4.6 / −0.3; Open-Meteo ERA5 3.23 / −4.6 / −0.3; Open-Meteo ERA5-Land 2.76 / −3.2 / −1.6; **Open-Meteo default 1.75 / −0.4 / −1.8**; **BOWG 1.36 / 0.0 / 0.0**. Open-Meteo's default is identical to `ecmwf_ifs` from 2017 at this point. On its own hours (2016–2025) the default scores 1.84.
+- **Verdict:** maintainer's prediction **right**: BOWG is ~22% more accurate than the free default. Claude's premise **wrong**: the default at OBBI is the ~9 km ECMWF IFS analysis, not ERA5-Land, and ERA5-Land is itself 3 °C too cool in the afternoon. The 9 km model mostly fixes the afternoon marine problem (resolution helps; supports the KAUST 5 km comparison) but runs ~1.8 °C too cold at night; BOWG corrects every hour. Candidate next experiment: apply BOWG's correction to IFS 9 km. Caveat: operational IFS changes versions over time, unlike ERA5.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_openmeteo_benchmark`
+- **Caveats:** one station; Open-Meteo snaps OBBI's coordinates to each model's own grid cell; Open-Meteo's model selection for `best_match` may change over time.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more

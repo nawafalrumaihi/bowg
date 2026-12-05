@@ -4,6 +4,15 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E19: BOWG beats Open-Meteo by ~22% at OBBI; privacy cleanup
+
+- **E19:** same hours, JJA 2017–2025 at OBBI: Open-Meteo default 1.75 °C RMSE vs BOWG 1.36. Maintainer predicted Open-Meteo worse (right); Claude predicted match/close (wrong). Open-Meteo's default at OBBI is the ~9 km ECMWF IFS analysis (not ERA5-Land, as DECISIONS 2026-06-23 had it; corrected in place). IFS gets afternoons nearly right but nights ~1.8 °C too cold. README now states the comparison.
+- **Privacy:** personal details removed from the public repo and its full git history (rewritten and force-pushed; author identities unified to the GitHub handle). Personal context now lives in gitignored local files.
+
+**Next:** (1) BOWG-style correction applied to IFS 9 km (watch for model-version drift); (2) dewpoint correction at OBBI; (3) regridding hypothesis (E18).
+
+---
+
 ## 2026-12-05 — E18: wrong air mass; literature check; README origin
 
 - **E18:** ERA5 soil is ~dry in all three cells, so "drier soil at Doha" is wrong. The energy split explains the hot Doha box: Bowen ratio ~0 at OBBI's box (behaves as pure sea), 0.9 at Dhahran, 2.2 at Doha. Maintainer's dewpoint check: ERA5 is 6 °C (OBBI) and 12 °C (Dhahran) too humid where it is too cool, and right at Doha where temperature is right. ERA5 puts marine air over these coastal land stations. Report timing ruled out.
