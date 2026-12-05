@@ -9,7 +9,9 @@ Chronological session log. Newest at top. Append-only.
 - **E19:** same hours, JJA 2017–2025 at OBBI: Open-Meteo default 1.75 °C RMSE vs BOWG 1.36. Maintainer predicted Open-Meteo worse (right); Claude predicted match/close (wrong). Open-Meteo's default at OBBI is the ~9 km ECMWF IFS analysis (not ERA5-Land, as DECISIONS 2026-06-23 had it; corrected in place). IFS gets afternoons nearly right but nights ~1.8 °C too cold. README now states the comparison.
 - **Privacy:** personal details removed from the public repo and its full git history (rewritten and force-pushed; author identities unified to the GitHub handle). Personal context now lives in gitignored local files.
 
-**Next:** (1) BOWG-style correction applied to IFS 9 km (watch for model-version drift); (2) dewpoint correction at OBBI; (3) regridding hypothesis (E18).
+- **E20:** correcting the 9 km IFS gives 1.35–1.37 °C, the same as BOWG on ERA5 (1.36). Both predicted "about the same". Two models converge on ~1.35: the limit is now the method, not the grid. IFS night bias jumped in 2025 (likely a model upgrade), so the correction briefly hurt; BOWG stays on ERA5.
+
+**Next:** (1) average the corrected ERA5 and IFS series (do their day-to-day errors cancel?); (2) day-specific information to go below ~1.35 (e.g. wind, cloud, dust); (3) dewpoint correction at OBBI.
 
 ---
 

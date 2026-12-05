@@ -194,6 +194,15 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_openmeteo_benchmark`
 - **Caveats:** one station; Open-Meteo snaps OBBI's coordinates to each model's own grid cell; Open-Meteo's model selection for `best_match` may change over time.
 
+## E20 — BOWG's correction applied to the ~9 km ECMWF IFS analysis            (2026-12-05)
+- **Question:** E19 showed the 9 km IFS analysis (Open-Meteo's default at OBBI) gets afternoons nearly right raw. Does an hour-of-day correction on top of it beat BOWG's 1.36 °C?
+- **Predictions (recorded before the result):** maintainer: **about the same** (1.25–1.45 °C), asking whether "even just 9 km can make a difference". Claude: about the same, maybe a small win (~1.3); forward-in-time test somewhat worse due to model upgrades.
+- **Method:** `phase1/experiment_ifs_correction.py`. OBBI, JJA 2017–2025. Hour-of-day mean-bias correction on IFS, validated leave-one-year-out and **forward in time** (each summer corrected using earlier summers only). Raw IFS error by year and hour to expose model-version drift.
+- **Result (RMSE °C, mean over summers):** IFS raw 1.75; **IFS + correction 1.37 (LOYO), 1.35 (forward)**; BOWG on ERA5 1.36. Per year, each wins some summers (IFS: 2022, 2024; ERA5: 2018, 2021). Raw IFS night bias ~−1.9 °C every summer 2017–2024, then **−1.0 in 2025**; that summer the correction trained on earlier years made IFS slightly worse than raw (1.47 vs 1.45).
+- **Verdict:** both predictions **right**. Resolution matters a great deal for *raw* data (1.75 vs 3.22 °C) but not after correction: two very different models converge on ~1.35 °C. The limit is now the **method** (a climatological hour-of-day offset), not the model: the remaining error is day-to-day weather neither model sees at OBBI. The 2025 jump is consistent with an IFS upgrade in late 2024, and shows the risk of correcting an operational model; keep BOWG on ERA5 (frozen model). Next candidate: average the two corrected series, in case their day-to-day errors are partly independent.
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_ifs_correction`
+- **Caveats:** one station; the 2025 shift is attributed to a model upgrade by timing only.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
