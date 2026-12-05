@@ -160,6 +160,15 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** pull ERA5 + METAR for both stations (see the script's docstring), then `.venv/bin/python -m phase1.experiment_transfer`
 - **Caveats:** two analogue stations only, neither in Bahrain. Bahrain's transfer cells are ≤30 km from OBBI, closer than either.
 
+## E17 — Why stations differ: model side or thermometer side?            (2026-12-05)
+- **Question:** E14 found OBBI's correction halves the error at Dhahran but doubles it at Doha. Is Doha different because (A) ERA5's box runs hotter there, or (B) its thermometer runs cooler?
+- **Predictions (recorded before the result):** maintainer: **(A)**, possibly urban heating around the 2022 World Cup. Claude: (A), low confidence.
+- **Method:** `phase1/experiment_diurnal_decomp.py`. Mean JJA day per station (ERA5 box vs thermometer, by local hour) and afternoon error per year, 2016–2025, E14 caches.
+- **Result (14:00 local, °C, ERA5 box / thermometer):** OBBI 34.0 / 38.9; Dhahran 38.1 / 43.2; Doha **40.0** / 39.1. OBBI's box is nearly flat all day (33.3–34.0, sea-like); Doha's has a full land-style cycle. Doha's afternoon error is +0.6 to +1.3 every year, with no trend.
+- **Verdict:** maintainer's (A) is **right**. OBBI and Doha thermometers read the same afternoons, but ERA5's Doha box runs 6 °C hotter, so the failure is entirely on the model side. Dhahran's E14 "success" was a **coincidence**: its box runs 4 °C hotter than OBBI's *and* its (inland, desert) thermometer runs 4 °C hotter, so they cancel. The urban-heating mechanism isn't supported: ERA5 has no city surface, so city heat would raise the thermometer and *enlarge* the error, and Doha's summer error shows no drift (the World Cup was Nov–Dec, outside JJA anyway). Open question: Dhahran and Doha boxes have similar land fractions (50/57%) yet Doha's runs 2 °C hotter, which points to how ERA5 describes the land (soil, vegetation, moisture).
+- **Reproduce:** `.venv/bin/python -m phase1.experiment_diurnal_decomp`
+- **Caveats:** urban heat shows most at night; an annual afternoon mean is a weak test of it.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more

@@ -4,6 +4,15 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-05 — E17: Doha's difference is on the model side; Dhahran was a coincidence
+
+- Mean summer day per station: OBBI and Doha thermometers read the same afternoons (~39 °C), but ERA5's Doha box runs 6 °C hotter than OBBI's. The failure is on the model side, as the maintainer predicted. Dhahran: box +4 and thermometer +4 vs OBBI, so they cancel; E14's good transfer there was luck.
+- No urban-heat drift in Doha's summer afternoons, 2016–2025.
+
+**Next:** ERA5's land description per cell (soil type, vegetation, soil moisture, surface fluxes) to explain why Doha's 57%-land box runs 2 °C hotter than Dhahran's 50%-land box.
+
+---
+
 ## 2026-12-05 — E14: transfer can halve or double the error
 
 - Regional leave-one-station-out (`phase1/experiment_transfer.py`): OBBI's correction at **Dhahran** 3.33 → 1.68 °C (helps; local would be 1.33). At **Doha** 1.70 → 3.53 °C (hurts; +5–6 °C midday overheat).
