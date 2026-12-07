@@ -265,6 +265,18 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_other_islands`
 - **Caveats:** one station per island; airport thermometers sit beside runways (tarmac may add midday heat, especially on tiny Hulhulé, much of it reclaimed land). VRMM's constant ~−1 °C night bias is unexplained (candidates: siting, ERA5's sea-air temperature there). JJA is the Maldives' wet monsoon; other seasons untested. Night bias at OBBI stays negative because Gulf nights stay hot and humid.
 
+## E26 — GCC station panel: what predicts ERA5's error?            (2026-12-07)
+- **Question:** E14 found land share doesn't predict the bias linearly (Dhahran 50% cool-biased, Doha 57% nearly unbiased); E25 suggested the real day–night swing does. ECMWF treats a cell as water if it is 50% land or less, so the land/water switch, not the share, may be what matters. 14 stations, JJA 2023–2025 (screen): coastal cells treated as water (Dhahran OEDR 50%, Dubai OMDB 42%, Jeddah OEJN 42%), coastal cells treated as land (Jubail OEJB 79%, Kuwait OKBK 52%, Doha OTHH 57%, Abu Dhabi OMAA 90%, Muscat OOMS 90%), interior 100%-land cells (Dammam KFIA OEDF, Al-Ahsa OEAH, Riyadh OERK, Qassim OEGS, Al Ain OMAL), plus a coast-to-interior line Dhahran → Dammam KFIA → Al-Ahsa → Riyadh. Falsified (for the switch) if water-treated cells are not clearly more cool-biased in the afternoon than land-treated ones.
+- **Predictions (recorded before the result):** maintainer: interior stations run **too warm** in the afternoon (ERA5's desert heats more than the airport thermometer). Claude: interior **about right** (~1–1.5 °C, no strong afternoon pattern); water-treated cells (≤ 50%) carry Bahrain's afternoon cool bias, land-treated ones don't.
+
+## E27 — Singapore (WSSS, Changi)            (2026-12-07)
+- **Question:** Changi's cell (1.25 N 104.00 E) is 21% land, so ERA5 treats it as sea, like OBBI (11%). Tropical and humid, real day–night swing ~6–7 °C. Does it show Bahrain's afternoon cool bias, and does the swing predict the size (E25)?
+- **Predictions (recorded before the result):** maintainer: raw error **about the same as OBBI (~3 °C)**, too cool in the afternoon. Claude: same pattern, **smaller (~2–2.5 °C)**, as cloud and rain damp afternoon heating.
+
+## E28 — The Maldives' cold nights            (2026-12-07)
+- **Question:** E24 found ERA5 ~1 °C too cold all night at VRMM (Malé). Is that ERA5's air over the Maldives sea, or the airport (runway, reclaimed land, the city next door)? Test: Gan (VRMG, ~550 km south, data from 2019) and Hanimaadhoo (VRMH, from 2024).
+- **Predictions (recorded before the result):** maintainer: Gan shows **the same ~1 °C cold night**, so it's ERA5's sea air. Claude: same, low confidence.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
