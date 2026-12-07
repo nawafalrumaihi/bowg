@@ -4,6 +4,17 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-07 — E24/E25: the Maldives and Malta
+
+- First stations outside the Gulf. Maldives (VRMM, 0%-land cell): raw ERA5 RMSE 2.06 °C, −3 °C at midday. Malta (LMML, 12%-land cell, like OBBI's 11%): 3.19 °C, the same as Bahrain, too cool by day and too warm by night.
+- ERA5's day–night range is sea-like (0.7–1.2 °C) at all three stations; the error follows the real day–night swing, not how hot the place is. Maintainer's Maldives prediction closer than Claude's; both underestimated Malta.
+- Own hour-of-day correction: 0.93 (VRMM), 1.48 (LMML) vs 1.35 (OBBI).
+- CREDITS: national weather services for Dhahran, Doha (missing since E14), Maldives and Malta.
+
+**Next:** GCC station panel: coastal (Dhahran/Khobar, Jubail, Kuwait, Doha, Abu Dhabi, Dubai, Muscat, Jeddah as a Red Sea contrast) and interior (Al-Ahsa, Riyadh, Qassim, Al Ain), plus a coast-to-interior line (Dhahran → Al-Ahsa → Riyadh). Question: what predicts the error: land share, distance to coast, or the real day–night swing (E25's lead)? Screen with 3 summers per station, then 10 on the interesting ones.
+
+---
+
 ## 2026-12-05 — Live at bowg.dev
 
 - Deployed to Google Cloud Run (`us-central1`, next to ARCO-ERA5), max 2 instances, scale to zero, budget alert. Landing page at `/` with three worked examples (including the 4 pm case where BOWG misses by ~5 °C) and a query form. Page loads in < 1 s from Bahrain; first live query after idle ~4 s, then < 0.5 s.

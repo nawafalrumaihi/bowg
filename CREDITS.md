@@ -23,6 +23,12 @@ New sources are added here in the same pull request that first uses them (see [`
 
 ## Data used in experiments only
 
+**Other airport observations** (METAR, accessed through the Iowa Environmental Mesonet as above), each made by the national weather service that runs the station:
+- Dhahran, Saudi Arabia (OEDR, E14, E17, E18): **National Center for Meteorology**, Saudi Arabia.
+- Doha Hamad, Qatar (OTHH, E14, E17, E18): **Qatar Meteorology Department**, Civil Aviation Authority.
+- Velana, Maldives (VRMM, E24): **Maldives Meteorological Service**.
+- Luqa, Malta (LMML, E25): **Malta Meteorological Office**, Malta International Airport.
+
 **Open-Meteo** historical weather API (E01, E19–E21): Zippenfenig, P. (2024). Open-Meteo.com Weather API. Zenodo. <https://doi.org/10.5281/zenodo.7970649>. Data licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); weather data by [Open-Meteo.com](https://open-meteo.com/). The models compared through it:
 - **ECMWF IFS** analysis (~9 km): ECMWF open data, CC BY 4.0.
 - **ERA5-Land**: Muñoz-Sabater, J., et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383. <https://doi.org/10.5194/essd-13-4349-2021>. Dataset: <https://doi.org/10.24381/cds.e2161bac>. Contains modified Copernicus Climate Change Service information.

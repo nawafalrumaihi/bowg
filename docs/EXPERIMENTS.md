@@ -49,6 +49,8 @@ gitignored; scripts + this log are the durable record.
 | E21 | Average of corrected ERA5 and IFS | 1.22 °C, better than either in every summer |
 | E22 | ERA5 vs satellite sea temperature | ERA5's sea is right around Bahrain (bias ≤ 0.24 °C) |
 | E23 | ERA5's land-sea mask vs the real coastline | Mask ≤ 20% land everywhere; one cell is really 55% land |
+| E24 | Maldives (VRMM): a near-sea island | Raw 2.06 °C; −3 °C midday bias even on a ~2 km island |
+| E25 | Malta (LMML): a 12%-land cell like OBBI's | Raw 3.19 °C, same as Bahrain; too cool by day, too warm by night |
 
 ---
 
@@ -246,6 +248,22 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** `.venv/bin/python -m phase1.experiment_coastline_vs_mask`
 - **Addendum (same day, from the pre-launch audit):** ECMWF's definition of the land-sea mask (parameter 172) says grid boxes with a value of 0.5 or below "can only be comprised of a water surface". Every Bahrain cell is 20% or less, so in the model's physics Bahrain is very likely treated as water, not as a land-sea blend. This fits E18 (sea-like energy budget over OBBI). The 18% vs 20% contrast shows how blurred the mask is, but it does not drive the physics. Caveat: the 0.25° values are interpolated from the ~31 km native grid, where the threshold applies.
 - **Caveats:** OSM coastline as of January 2023 (later reclamation missing); the ADM0 outline is land only, but small piers or causeways count as land; the interpolation explanation is inferred, not checked against ERA5's native grid.
+
+## E24 / E25 — Beyond Bahrain: the Maldives (control) and Malta (replication)            (2026-12-07)
+- **Question:** BOWG's explanation is that ERA5 treats a small *hot* island as sea and so misses afternoon land heating. Two tests of it outside the Gulf. **E24, the Maldives (VRMM, Velana airport, Hulhulé):** the island is also invisible to ERA5 (cell 4.25 N 73.50 E is 0% land, as are all its neighbours), but the real air there is nearly sea air too, so the explanation predicts a small error with little afternoon pattern. **E25, Malta (LMML, Luqa airport):** cell 35.75 N 14.50 E is 12% land (OBBI's is 11%; no Malta cell exceeds 15%), with hot dry summers, so the explanation predicts Bahrain's afternoon cool bias. Falsified if VRMM shows a Bahrain-sized afternoon cool bias, or LMML shows none.
+- **Predictions (recorded before the result):** **E24 Maldives:** maintainer: raw error **similar to OBBI's (3.19 °C), maybe a bit smaller**, as temperature extremes are lower. Claude: **much smaller, ~1 °C, little hour-of-day pattern**, no strong afternoon cool bias. **E25 Malta:** maintainer: **same pattern as Bahrain, smaller** (afternoon cool bias, raw RMSE ~1.5–2.5 °C), as Malta's land heats less. Claude: same, ~2 °C.
+- **Method:** `phase1/experiment_other_islands.py`. JJA 2016–2025 (same window as OBBI, so directly comparable; at VRMM this is the south-west monsoon, the wet season). ERA5 2 m temperature from ARCO at each station's nearest grid point; METAR via Iowa Environmental Mesonet; same spike QC as E14. Raw RMSE and mean bias by local hour; each station's own hour-of-day correction, leave-one-year-out.
+- **Result (JJA 2016–2025, °C; bias = ERA5 − thermometer):**
+
+  | Station | Raw RMSE | Afternoon bias (worst hour) | Night bias | Thermometer day–night range | ERA5 day–night range | Own correction RMSE |
+  |---|---|---|---|---|---|---|
+  | OBBI (Bahrain) | 3.19 | −5.1 (12:00) | −0.3 to −0.9 | 5.6 | 0.7 | 1.35 |
+  | VRMM (Maldives) | 2.06 | −3.0 (13:00) | −0.9 to −1.1 | 2.5 | 0.7 | 0.93 |
+  | LMML (Malta) | 3.19 | −4.7 (14:00) | **+1.1 to +1.8** | 7.6 | 1.2 | 1.48 |
+
+- **Verdict:** **E24 Maldives:** maintainer's prediction (similar to OBBI, a bit smaller) is **closer**; Claude's (~1 °C, little pattern) is **wrong**. Even a ~2 km island's thermometer warms 2.5 °C by day while ERA5's sea-like cell barely moves, giving a −3 °C midday bias. **E25 Malta:** both predicted the afternoon cool bias (right) but a *smaller* error than Bahrain (**wrong**: identical 3.19 °C). Neither predicted Malta's night-time **warm** bias: real land cools at night, ERA5's sea doesn't, so the error flips sign. **Main finding:** in all three cells ERA5's day–night range is sea-like (0.7–1.2 °C) whatever the real one is, so the raw error tracks the real day–night swing, not how hot the climate is. Malta is milder than Bahrain but swings more (7.6 vs 5.6 °C), so its error is as large. This supports BOWG's explanation (island land treated as sea) in two new places, and refines it: ERA5 misses the *swing*, in both directions. BOWG's hour-of-day correction cuts the error by 54–56% at all three stations.
+- **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_other_islands`
+- **Caveats:** one station per island; airport thermometers sit beside runways (tarmac may add midday heat, especially on tiny Hulhulé, much of it reclaimed land). VRMM's constant ~−1 °C night bias is unexplained (candidates: siting, ERA5's sea-air temperature there). JJA is the Maldives' wet monsoon; other seasons untested. Night bias at OBBI stays negative because Gulf nights stay hot and humid.
 
 ## Planned (not yet run)
 

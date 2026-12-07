@@ -4,6 +4,10 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Research
+- E24/E25: ERA5 checked at the Maldives (VRMM) and Malta (LMML) airports. At both, ERA5 misses most of the real day–night temperature swing, as in Bahrain; `phase1/experiment_other_islands.py`.
+- CREDITS: the national weather services behind the Dhahran, Doha, Maldives and Malta observations.
+
 ### Fixed
 - Pre-launch audit: landing page and README now say ERA5 (not "global weather data"), describe ERA5's grid as 0.25° (about 25–28 km), and explain that ECMWF's model treats cells that are half land or less as water. The map's "What ERA5 sees" view shows those cells as sea (E23 addendum). Accuracy figures on the page now use matched hours (2017–2025: 3.22 / 1.36 / 1.75 °C), with a fairness note on the Open-Meteo comparison.
 - API: an empty `time` returns 422 instead of 404; the off-season message no longer says "only only"; `HEAD /` is supported.
