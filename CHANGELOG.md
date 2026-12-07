@@ -5,6 +5,9 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 ## [Unreleased]
 
 ### Research
+- E26: a 13-station GCC panel shows ERA5's afternoon cool bias appears where the model runs a station's cell as water (50% land or less), and mostly disappears where it runs it as land; `phase1/experiment_gcc_panel.py`.
+- E27: Singapore (Changi) shows Bahrain's pattern, smaller (raw 1.86 °C).
+- CREDITS: weather services of Saudi Arabia, Kuwait, the UAE, Oman and Singapore.
 - E24/E25: ERA5 checked at the Maldives (VRMM) and Malta (LMML) airports. At both, ERA5 misses most of the real day–night temperature swing, as in Bahrain; `phase1/experiment_other_islands.py`.
 - CREDITS: the national weather services behind the Dhahran, Doha, Maldives and Malta observations.
 

@@ -51,6 +51,8 @@ gitignored; scripts + this log are the durable record.
 | E23 | ERA5's land-sea mask vs the real coastline | Mask ≤ 20% land everywhere; one cell is really 55% land |
 | E24 | Maldives (VRMM): a near-sea island | Raw 2.06 °C; −3 °C midday bias even on a ~2 km island |
 | E25 | Malta (LMML): a 12%-land cell like OBBI's | Raw 3.19 °C, same as Bahrain; too cool by day, too warm by night |
+| E26 | GCC panel, 13 stations | Cells ERA5 runs as water: afternoon −3.6 °C; as land: −0.3 °C. Dhahran is 0.4998 land |
+| E27 | Singapore (WSSS) | Raw 1.86 °C; Bahrain's pattern, smaller swing |
 
 ---
 
@@ -268,10 +270,37 @@ gitignored; scripts + this log are the durable record.
 ## E26 — GCC station panel: what predicts ERA5's error?            (2026-12-07)
 - **Question:** E14 found land share doesn't predict the bias linearly (Dhahran 50% cool-biased, Doha 57% nearly unbiased); E25 suggested the real day–night swing does. ECMWF treats a cell as water if it is 50% land or less, so the land/water switch, not the share, may be what matters. 14 stations, JJA 2023–2025 (screen): coastal cells treated as water (Dhahran OEDR 50%, Dubai OMDB 42%, Jeddah OEJN 42%), coastal cells treated as land (Jubail OEJB 79%, Kuwait OKBK 52%, Doha OTHH 57%, Abu Dhabi OMAA 90%, Muscat OOMS 90%), interior 100%-land cells (Dammam KFIA OEDF, Al-Ahsa OEAH, Riyadh OERK, Qassim OEGS, Al Ain OMAL), plus a coast-to-interior line Dhahran → Dammam KFIA → Al-Ahsa → Riyadh. Falsified (for the switch) if water-treated cells are not clearly more cool-biased in the afternoon than land-treated ones.
 - **Predictions (recorded before the result):** maintainer: interior stations run **too warm** in the afternoon (ERA5's desert heats more than the airport thermometer). Claude: interior **about right** (~1–1.5 °C, no strong afternoon pattern); water-treated cells (≤ 50%) carry Bahrain's afternoon cool bias, land-treated ones don't.
+- **Method:** `phase1/experiment_gcc_panel.py`. JJA 2023–2025 (screen, 3 summers), nearest ERA5 grid point, same spike QC as E14. Land share read from ERA5's `land_sea_mask`; distance to coast from Natural Earth 10 m. Changes from the plan: Jubail (OEJB) dropped (IEM has only ~100 observations per summer); Kuwait airport is filed as OKKK, not OKBK. OBBI, VRMM, LMML and WSSS included for comparison (16 stations).
+- **Result (JJA 2023–2025, °C; bias = ERA5 − thermometer; afternoon = 12:00–15:00 local, night = 00:00–05:00):**
+
+  | Station | ERA5 land | Model sees | Coast km | Raw RMSE | Afternoon bias | Night bias | Real day–night range | ERA5 range |
+  |---|---|---|---|---|---|---|---|---|
+  | OBBI Bahrain | 0.106 | water | 2 | 3.17 | −4.8 | −0.6 | 5.5 | 0.7 |
+  | OEDR Dhahran/Khobar | **0.4998** | water | 8 | 3.16 | −4.7 | +1.2 | 12.2 | 6.0 |
+  | OEJN Jeddah | 0.42 | water | 4 | 2.62 | −3.5 | −1.0 | 7.8 | 4.6 |
+  | OMDB Dubai | 0.42 | water | 4 | 2.10 | −1.5 | −2.0 | 7.3 | 7.2 |
+  | OKKK Kuwait | 0.524 | land | 12 | 3.61 | −4.6 | −1.1 | 13.4 | 8.7 |
+  | OTHH Doha | 0.570 | land | 1 | 1.73 | +0.6 | −1.4 | 7.0 | 9.1 |
+  | OMAA Abu Dhabi | 0.90 | land | 8 | 1.30 | +0.7 | −0.9 | 9.7 | 11.0 |
+  | OOMS Muscat | 0.90 | land | 4 | 2.56 | **+2.8** | +0.7 | 4.2 | 6.6 |
+  | OEDF Dammam KFIA | 1.00 | land | 24 | 1.14 | −0.5 | +0.8 | 14.7 | 13.2 |
+  | OEAH Al-Ahsa | 1.00 | land | 81 | 1.47 | −1.4 | −0.9 | 14.6 | 14.0 |
+  | OMAL Al Ain | 1.00 | land | 99 | 1.32 | −0.8 | −0.4 | 12.2 | 11.4 |
+  | OERK Riyadh | 1.00 | land | 349 | 1.03 | −0.1 | −0.8 | 13.9 | 14.3 |
+  | OEGS Qassim | 1.00 | land | 515 | 1.08 | +0.3 | +0.3 | 15.8 | 15.4 |
+
+  GCC + Bahrain means: water-treated cells raw 2.76, afternoon −3.6; land-treated 1.69, afternoon −0.3. Interior 1.21 vs coast 2.53. Correlation with afternoon bias over all 16 stations: land share r = +0.72; water flag −0.70; distance to coast +0.33; real day–night range +0.10.
+- **Verdict:** maintainer's "interior too warm" **wrong**; Claude's "interior about right" **right** (raw 1.0–1.5 °C; only Al-Ahsa has a small, all-day cool offset). The land/water switch **largely holds**: every cell treated as water has an afternoon cool bias, and most land-treated cells don't. It resolves E14's puzzle: Dhahran's cell is 0.4998 land, just under the line, so the model runs it as water, and Doha's (0.570) as land. Two exceptions, both close to the line: Kuwait (0.524, treated as land, yet −4.6 in the afternoon) and Dubai (0.42, treated as water, yet ERA5's day–night range matches reality and its bias is a flat −1.5 to −2). A likely reason is that the threshold applies on ERA5's native ~31 km grid and the 0.25° values are interpolated (E23 caveat): a 0.25° value near 0.5 doesn't reliably say what the model ran (**inferred, not checked**). Inland, the cool bias is gone by Dammam KFIA, 24 km from the coast, where the cell is fully land. Muscat is the opposite case: ERA5 runs ~3 °C **too warm** in the afternoon, probably because its land cell includes hot rocky ground inland while the airport gets the sea breeze (inferred). **Correction to E25:** "the error follows the real day–night swing" holds only where ERA5 treats the cell as water. Inland the real swing is the biggest in the panel (14–16 °C), yet ERA5 reproduces it and the error is small. What matters is whether ERA5 runs the cell as land.
+- **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_gcc_panel`
+- **Caveats:** a 3-summer screen, one station per city; the land/water label uses the 0.25° mask, not the native-grid mask the model uses; "distance to coast" is to the nearest Natural Earth coastline vertex (~1 km accuracy). Bias at a station also includes siting (runways, cities), which this can't separate.
 
 ## E27 — Singapore (WSSS, Changi)            (2026-12-07)
 - **Question:** Changi's cell (1.25 N 104.00 E) is 21% land, so ERA5 treats it as sea, like OBBI (11%). Tropical and humid, real day–night swing ~6–7 °C. Does it show Bahrain's afternoon cool bias, and does the swing predict the size (E25)?
 - **Predictions (recorded before the result):** maintainer: raw error **about the same as OBBI (~3 °C)**, too cool in the afternoon. Claude: same pattern, **smaller (~2–2.5 °C)**, as cloud and rain damp afternoon heating.
+- **Method:** run inside E26's panel (`phase1/experiment_gcc_panel.py`), JJA 2023–2025.
+- **Result:** raw RMSE **1.86 °C**; afternoon bias −2.3 °C (worst −2.4 at 14:00); nights +0.4 to +0.7 (ERA5 slightly warm). Real day–night range 3.3 °C, ERA5's 0.9.
+- **Verdict:** maintainer's "about the same as OBBI" **wrong**; Claude's "same pattern, smaller" **right on the pattern**, a little high on the size (1.86 vs 2–2.5). Singapore shows Bahrain's signature: a cell treated as water, a sea-like ERA5 day, a cool afternoon. Smaller because Changi's real day–night swing in June–August is only ~3.3 °C, not the 6–7 °C assumed in the question (that figure was a climatological guess and was too high for this airport and season). Among water-treated cells the error does follow the real swing (VRMM 2.9 → 2.2, WSSS 3.3 → 1.9, OBBI 5.5 → 3.2, LMML 7.9 → 3.3), which is what E25 saw.
+- **Caveats:** one station on the island's east tip; JJA is the south-west monsoon there; the question's 6–7 °C range was not checked before recording predictions.
 
 ## E28 — The Maldives' cold nights            (2026-12-07)
 - **Question:** E24 found ERA5 ~1 °C too cold all night at VRMM (Malé). Is that ERA5's air over the Maldives sea, or the airport (runway, reclaimed land, the city next door)? Test: Gan (VRMG, ~550 km south, data from 2019) and Hanimaadhoo (VRMH, from 2024).
