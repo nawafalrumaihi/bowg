@@ -6,7 +6,7 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [0.2.0] — 2026-12-08
 
-The method as a Python package, and ERA5 checked at 20 stations beyond Bahrain. Install with `pip install "bowg[cds]"`.
+The method as a Python package, and ERA5 checked at 17 stations beyond Bahrain (12 in the GCC, plus Singapore, Malta and three in the Maldives). Install with `pip install "bowg[cds]"`.
 
 ### Research
 - E26: a 13-station GCC panel shows ERA5's afternoon cool bias appears where the model runs a station's cell as water (50% land or less), and mostly disappears where it runs it as land; `phase1/experiment_gcc_panel.py`.
