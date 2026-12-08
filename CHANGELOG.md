@@ -14,6 +14,7 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 - CREDITS: the national weather services behind the Dhahran, Doha, Maldives and Malta observations.
 
 ### Added
+- `bowg` Python package (`pyproject.toml`, `bowg/`): `bowg.check_station("ICAO")` and `bowg check ICAO` measure ERA5's error at any airport with a METAR record and score an hour-of-day correction leave-one-year-out. Install with `pip install "bowg[cds] @ git+https://github.com/nawafalrumaihi/bowg"`. The experiment pull scripts now call the package (same commands, same cache files).
 - Landing page: how to cite, a contact link (GitHub issues), link-preview metadata and image (`/og.png`), favicon.
 - `docs/DATA-AVAILABILITY.md`: what open data exists for Bahrain and how to contribute data.
 - Hosted at <https://bowg.dev> (Google Cloud Run, `us-central1`, next to ARCO-ERA5; max 2 instances).

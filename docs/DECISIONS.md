@@ -16,6 +16,15 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-08 — Package BOWG's method as an installable Python package (`bowg`)
+
+**Context:** E24–E29 applied BOWG's method (pair ERA5 with an airport thermometer, measure the error by hour, correct it, score it leave-one-year-out) to 20 stations beyond Bahrain. The code was spread over experiment scripts, so others could not reuse it without copying them.
+**Decision:** Move the reusable parts into a `bowg/` package with a `pyproject.toml` (`bowg.era5`, `bowg.stations`, `bowg.correction`, `bowg.check_station`, a `bowg check ICAO` command). Install from GitHub for now; publish to PyPI (the name `bowg` was free on 2026-12-08) only once the public names have settled. The old pull scripts stay as thin wrappers, so every experiment reproduces unchanged; the live API and its container are untouched in this step.
+**Status:** Accepted on merge. Checked: experiments E24–E29 give identical numbers through the package; `check_station("OBBI")` reproduces E15 (raw 3.19–3.20, hour-of-day 1.35 °C, 1.24–1.56 by year).
+**Consequences:** No new dependencies: the package requires what `requirements.txt` already pins, with `cdsapi` as the optional `[cds]` extra. Public functions become a compatibility promise, versioned by semver (0.2.0 for the first release). Station metadata now comes from Mesonet's station API (coordinates and time zone, so local hours follow daylight saving). Next steps, each in its own PR: move the API's correction code into the package, then publish.
+
+---
+
 ## 2026-12-08 — Pull experiment point series from ECMWF's ERA5 time-series dataset (CDS)
 
 **Context:** Experiments need hourly ERA5 at single grid points over many summers (E26 panel, 13+ stations). ARCO-ERA5 is chunked one hour per chunk over the whole globe, so a point series downloads the planet for every hour: ~2.5 min and several GB per station-summer, saturating a 1 Gbps line with a few parallel pulls. Candidates were compared (CDS time series, Earthmover Icechunk, Open-Meteo, Earth Data Hub). CDS's `reanalysis-era5-single-levels-timeseries` is ECMWF's own product, same 0.25° grid points, updated daily, accessed with `cdsapi` (already in the stack). Earthmover needs new packages and has no ERA5T; Open-Meteo's values are quantised and its free tier is non-commercial; Earth Data Hub updates monthly.

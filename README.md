@@ -36,7 +36,7 @@ Needs Python 3.11. The trained model is in the repo, so no data download is need
 
 ```bash
 git clone https://github.com/nawafalrumaihi/bowg.git && cd bowg
-python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .
 .venv/bin/uvicorn phase1.api:app
 ```
 
@@ -59,6 +59,27 @@ Then open <http://127.0.0.1:8000/> for the landing page, <http://127.0.0.1:8000/
 
 That afternoon was one of the hottest of the summer, and the corrected 39 °C is still well below the 44 °C observed. The stated error is typical, not worst-case. A climatological correction can't see that a given day will be unusually hot. ([E16](docs/EXPERIMENTS.md) covers how the model behaves on hot hours.)
 
+## Check any airport: the `bowg` Python package
+
+BOWG's method works beyond Bahrain: at any airport with an open METAR record it measures how far ERA5 is off, by hour of day, and how much an hour-of-day correction fixes, scored on summers it never saw.
+
+```bash
+pip install "bowg[cds] @ git+https://github.com/nawafalrumaihi/bowg"
+bowg check OKKK --years 2016 2025        # Kuwait International Airport
+```
+
+```python
+import bowg
+r = bowg.check_station("LMML", range(2016, 2026))   # Malta International Airport
+print(bowg.report(r))              # summary + bias by local hour
+r["by_year"]                       # leave-one-year-out RMSE: raw, flat offset, hour-of-day
+```
+
+- ERA5 comes from ECMWF's time-series dataset: a decade for one point in under a minute. It needs a free [Climate Data Store](https://cds.climate.copernicus.eu) account (API key in `~/.cdsapirc`, and the [dataset's licence](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries) accepted). `source="arco"` reads Google's public copy instead: no account, but several GB and minutes per summer.
+- Thermometer readings come from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) archive. Credit the national weather service that runs each station.
+- June–August only, for now. Downloads are cached in `$BOWG_CACHE` (default `~/.cache/bowg`).
+- Pre-release (0.2.0.dev0): names may change before it's published to PyPI.
+
 ## Honest limits
 
 - **One thermometer.** The correction is calibrated and validated only at OBBI's grid cell. The other 5 Bahrain cells get the same correction marked `"calibrated": false` with no error figure, because nobody has measured it yet. Outside Bahrain there's no correction.
@@ -76,6 +97,7 @@ BOWG is the result: an open, documented account of where global data goes wrong 
 
 | Path | What |
 |---|---|
+| `bowg/` | The Python package: ERA5 and station downloads, pairing and QC, the hour-of-day correction, `check_station` |
 | `phase1/api.py` | The FastAPI service: landing page `/`, `/point`, `/info` |
 | `phase1/static/index.html` | The landing page (self-contained, no external assets) |
 | `Dockerfile`, `.gcloudignore` | Container build for Google Cloud Run (only five files are uploaded) |
@@ -88,11 +110,11 @@ BOWG is the result: an open, documented account of where global data goes wrong 
 | [`docs/`](docs/) | The science and the decisions (below) |
 | [`CREDITS.md`](CREDITS.md) | Every data source, paper and tool BOWG relies on, with citations |
 
-To retrain from scratch (downloads ~60 GB from ARCO to keep ~1 MB, about 45 min; see [`docs/LOG.md`](docs/LOG.md) on why):
+To retrain from scratch (with a CDS account the ERA5 download takes ~25 s; without one, `python -m phase1._pull_training_era5` reads ARCO instead: ~60 GB to keep ~1 MB, about 45 min):
 
 ```bash
-.venv/bin/python phase1/_pull_training_era5.py   # ERA5 at OBBI's cell, JJA 2016–2025
-.venv/bin/python phase0/fetch_obbi_metar.py      # OBBI observations (Iowa Mesonet)
+.venv/bin/python -m phase1._pull_era5_timeseries 2016 2025 26.25 50.75   # ERA5 at OBBI's cell, JJA
+.venv/bin/python -m phase0.fetch_obbi_metar                              # OBBI observations (Iowa Mesonet)
 .venv/bin/python phase1/train_correction.py
 .venv/bin/python -m phase1.smoke_test
 ```

@@ -17,7 +17,7 @@ Needs Python 3.11.
 
 ```bash
 git clone https://github.com/nawafalrumaihi/bowg.git && cd bowg
-python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .
 .venv/bin/python -m unittest discover -s tests -v     # offline tests (no network)
 .venv/bin/python -m phase1.smoke_test                  # live end-to-end check (needs internet)
 ```
