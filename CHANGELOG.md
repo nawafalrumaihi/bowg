@@ -4,6 +4,10 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-08
+
+The method as a Python package, and ERA5 checked at 20 stations beyond Bahrain. Install with `pip install "bowg[cds]"`.
+
 ### Research
 - E26: a 13-station GCC panel shows ERA5's afternoon cool bias appears where the model runs a station's cell as water (50% land or less), and mostly disappears where it runs it as land; `phase1/experiment_gcc_panel.py`.
 - E27: Singapore (Changi) shows Bahrain's pattern, smaller (raw 1.86 °C).
@@ -14,7 +18,7 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 - CREDITS: the national weather services behind the Dhahran, Doha, Maldives and Malta observations.
 
 ### Added
-- `bowg` Python package (`pyproject.toml`, `bowg/`): `bowg.check_station("ICAO")` and `bowg check ICAO` measure ERA5's error at any airport with a METAR record and score an hour-of-day correction leave-one-year-out. Install with `pip install "bowg[cds] @ git+https://github.com/nawafalrumaihi/bowg"`. The experiment pull scripts now call the package (same commands, same cache files).
+- `bowg` Python package (`pyproject.toml`, `bowg/`): `bowg.check_station("ICAO")` and `bowg check ICAO` measure ERA5's error at any airport with a METAR record and score an hour-of-day correction leave-one-year-out. Install with `pip install "bowg[cds]"`. The experiment pull scripts now call the package (same commands, same cache files).
 - Landing page: how to cite, a contact link (GitHub issues), link-preview metadata and image (`/og.png`), favicon.
 - `docs/DATA-AVAILABILITY.md`: what open data exists for Bahrain and how to contribute data.
 - Hosted at <https://bowg.dev> (Google Cloud Run, `us-central1`, next to ARCO-ERA5; max 2 instances).
@@ -45,5 +49,6 @@ First public release: a research prototype.
 - Offline test suite and CI; contributing guide, code of conduct, security policy.
 - `CREDITS.md`: citations and required notices for every data source, dataset and library; references in `CITATION.cff`.
 
-[Unreleased]: https://github.com/nawafalrumaihi/bowg/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nawafalrumaihi/bowg/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/nawafalrumaihi/bowg/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nawafalrumaihi/bowg/releases/tag/v0.1.0
