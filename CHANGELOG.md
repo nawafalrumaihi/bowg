@@ -4,6 +4,9 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Changed
+- Experiment point series can be pulled from ECMWF's ERA5 time-series dataset (`phase1/_pull_era5_timeseries.py`): same values as the ARCO path, a decade per point in ~25 s instead of ~25 min. Needs a free CDS account; the ARCO path remains.
+
 ### Research
 - E24/E25: ERA5 checked at the Maldives (VRMM) and Malta (LMML) airports. At both, ERA5 misses most of the real day–night temperature swing, as in Bahrain; `phase1/experiment_other_islands.py`.
 - CREDITS: the national weather services behind the Dhahran, Doha, Maldives and Malta observations.

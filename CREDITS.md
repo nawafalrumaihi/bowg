@@ -11,6 +11,7 @@ New sources are added here in the same pull request that first uses them (see [`
 - Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as listed in the Copernicus Climate Data Store catalogue for ERA5 single levels.
 - Cite: Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146, 1999–2049. <https://doi.org/10.1002/qj.3803>
 - Dataset: Copernicus Climate Change Service (2018). ERA5 hourly data on single levels from 1940 to present. <https://doi.org/10.24381/cds.adbb2d47>
+- Point time series for experiments (`phase1/_pull_era5_timeseries.py`): Copernicus Climate Change Service (2025). ERA5 hourly time-series data on single levels from 1940 to present. ECMWF. <https://doi.org/10.24381/1cf1ad76>
 
 **ARCO-ERA5** (the cloud copy of ERA5 that BOWG reads): Google Research.
 - Cite: Carver, R. W., and Merose, A. (2023). ARCO-ERA5: An Analysis-Ready Cloud-Optimized Reanalysis Dataset. 22nd Conference on AI for Environmental Science, American Meteorological Society, 4A.1. <https://ams.confex.com/ams/103ANNUAL/meetingapp.cgi/Paper/415842>

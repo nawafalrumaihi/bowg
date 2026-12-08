@@ -16,6 +16,15 @@ Until Phase 0 produces real data, treat decisions marked **Proposed** as pending
 
 ---
 
+## 2026-12-08 — Pull experiment point series from ECMWF's ERA5 time-series dataset (CDS)
+
+**Context:** Experiments need hourly ERA5 at single grid points over many summers (E26 panel, 13+ stations). ARCO-ERA5 is chunked one hour per chunk over the whole globe, so a point series downloads the planet for every hour: ~2.5 min and several GB per station-summer, saturating a 1 Gbps line with a few parallel pulls. Candidates were compared (CDS time series, Earthmover Icechunk, Open-Meteo, Earth Data Hub). CDS's `reanalysis-era5-single-levels-timeseries` is ECMWF's own product, same 0.25° grid points, updated daily, accessed with `cdsapi` (already in the stack). Earthmover needs new packages and has no ERA5T; Open-Meteo's values are quantised and its free tier is non-commercial; Earth Data Hub updates monthly.
+**Decision:** Use the CDS time-series dataset for experiment point pulls (`phase1/_pull_era5_timeseries.py`), writing the same per-summer cache files as the ARCO path. Keep `_pull_training_era5.py` (ARCO, anonymous) as the fallback and for fields the time-series dataset lacks. The live API keeps reading ARCO (single-time queries are cheap there).
+**Status:** Accepted on merge. Verified 2026-12-08: identical to the ARCO caches at OBBI's cell for all 22,080 JJA hours 2016–2025 (max difference 0.001 K, float rounding); a 10-year point request took ~25 s and ~1 MB.
+**Consequences:** Reproducing experiments now needs a free CDS account (API key in `~/.cdsapirc`, never committed; dataset licence accepted on its CDS page); the ARCO path stays available without an account. ECMWF labels the dataset experimental, so its request format may change; the script stops if CDS returns a different grid point than requested. CDS has queue times and fair-use limits; pulls are small, so this is not expected to bind. Credited in `CREDITS.md`.
+
+---
+
 ## 2026-12-05 — Host BOWG on Google Cloud Run at bowg.dev
 
 **Context:** For the project to be useful (and for anyone reading about it to try it), the API needs to be online, and a visitor should go from a link to a result in seconds without building a URL.
