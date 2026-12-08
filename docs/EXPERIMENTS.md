@@ -312,6 +312,10 @@ gitignored; scripts + this log are the durable record.
 - **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_maldives_night`
 - **Caveats:** two summers at Gan and Hanimaadhoo; one station per atoll; whole-degree METAR; "wet" is ERA5's rain, not observed rain; JJA only; ERA5's SST is a foundation temperature with no daily cycle, and Gan's 30.0 °C SST is unchecked against an independent product. The claim that ERA5's 1.4–2.0 °C air–sea gap is too large for a tropical ocean is general knowledge, not checked against a source.
 
+## E29 — The 50%-land line over 10 summers (Dhahran, Kuwait, Doha, Dubai)            (2026-12-08)
+- **Question:** E26's 3-summer screen found two exceptions to the land/water rule near ECMWF's 50% threshold: Kuwait (OKKK, 0.524, treated as land, yet −4.6 °C in the afternoon) and Dubai (OMDB, 0.420, treated as water, yet no afternoon cool bias). With JJA 2016–2025, do they stay exceptions (pointing to the 0.25° mask misdescribing what the model ran), or fall in line (3-summer noise)? Dhahran (0.4998) and Doha (0.570) are the rule-following references.
+- **Predictions (recorded before the result):** maintainer: **both stay exceptions**. Claude: both stay exceptions.
+
 ## Planned (not yet run)
 
 **E10b — Additional Bahraini METAR stations.** Question: does Iowa Mesonet carry more
