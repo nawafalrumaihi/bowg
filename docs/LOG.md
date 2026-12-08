@@ -4,6 +4,16 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-08 — E29, faster ERA5 pulls, cleanup
+
+- Merged #3 (E26–E28) and #4 (ERA5 time-series dataset via CDS; DECISIONS 2026-12-08). CDS key set up on the workstation (not in the repo).
+- **E29:** over 10 summers, Kuwait (0.524 land) and Dubai (0.420) break the land/water rule in every year; Dhahran and Doha follow it. Near 0.5 the 0.25° mask doesn't reliably say how the model ran the cell (likely the native ~31 km grid; not yet checked). Both predicted this.
+- Fixed: `_pull_era5_timeseries.py` usage line (must run with `-m`).
+
+**Next:** read ERA5's native-grid land-sea mask near Kuwait and Dubai (tests E29's explanation); package BOWG as an installable Python package (draft PR, needs a DECISIONS entry).
+
+---
+
 ## 2026-12-07 — E26/E27: GCC panel and Singapore
 
 - **E26** (13 GCC + Bahrain stations, JJA 2023–2025): what decides ERA5's afternoon error is whether the model runs the station's cell as land or water (≤ 50% land = water). Water-treated cells: −3.6 °C in the afternoon; land-treated: −0.3 °C. Dhahran's cell is 0.4998 land (just under the line), which explains E14's Dhahran–Doha puzzle. Interior stations raw 1.0–1.5 °C. Exceptions near the line: Kuwait (0.52, still cool-biased) and Dubai (0.42, not). Muscat runs ~3 °C too warm. Corrects E25: the real day–night swing matters only where ERA5 runs the cell as water.

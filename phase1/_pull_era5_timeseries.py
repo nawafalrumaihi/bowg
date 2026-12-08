@@ -14,7 +14,7 @@ experiment script reads them unchanged. Existing files are skipped.
 Needs a free CDS account: API key in ~/.cdsapirc (never in the repo) and the
 dataset's licence accepted on its CDS page.
 
-Run:  .venv/bin/python phase1/_pull_era5_timeseries.py FIRST_YEAR LAST_YEAR LAT LON
+Run:  .venv/bin/python -m phase1._pull_era5_timeseries FIRST_YEAR LAST_YEAR LAT LON
       (LAT/LON must be an exact 0.25 deg grid point)
 """
 
