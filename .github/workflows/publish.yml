@@ -1,0 +1,50 @@
+# Publish the bowg package to PyPI when a GitHub release is published.
+# Uses PyPI trusted publishing (OIDC): no token is stored anywhere.
+# PyPI side: project "bowg", owner nawafalrumaihi, repo bowg,
+# workflow publish.yml, environment pypi.
+name: publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt -e . build
+      - run: python -m unittest discover -s tests -v
+      - name: Version matches the release tag
+        run: |
+          v=$(python -c "import bowg; print(bowg.__version__)")
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "bowg $v != tag ${GITHUB_REF_NAME}"; exit 1; }
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: upload to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/bowg
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

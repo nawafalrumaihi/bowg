@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use BOWG or its corrected data, please cite it as below."
 title: "Bahrain Open Weather Gateway (BOWG)"
-version: "0.1.0"
-date-released: "2026-12-05"
+version: "0.2.0"
+date-released: "2026-12-08"
 abstract: >-
   Open, reality-corrected reanalysis temperature for Bahrain: ERA5 2 m
   temperature corrected against station observations at Bahrain International

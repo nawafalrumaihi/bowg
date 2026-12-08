@@ -1,6 +1,6 @@
 # Bahrain Open Weather Gateway
 
-[![tests](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml/badge.svg)](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![Docs and data: CC BY 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
+[![tests](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml/badge.svg)](https://github.com/nawafalrumaihi/bowg/actions/workflows/tests.yml) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](https://github.com/nawafalrumaihi/bowg/blob/main/LICENSE) [![Docs and data: CC BY 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-lightgrey.svg)](https://github.com/nawafalrumaihi/bowg/blob/main/LICENSE-DOCS.md)
 
 **Try it: [bowg.dev](https://bowg.dev)**
 
@@ -12,7 +12,7 @@
 
 On 19 July 2023 at 13:30 UTC, the thermometer at Bahrain International Airport (OBBI) read **44 °C**. ERA5, the global reanalysis behind much climate research and many historical-weather services, said about **35 °C** for the same place and hour.
 
-That isn't a broken model. ERA5 is published on a 0.25° grid (squares about 25–28 km across; the model itself runs on a ~31 km grid), and Bahrain's main island is about 15 km wide. In ERA5's land-sea mask no cell over Bahrain is more than 20% land, including one that is really about half land ([E23](docs/EXPERIMENTS.md)), and ECMWF's model treats any grid box that is half land or less as water. To ERA5, Bahrain is open sea: the air over the airport behaves like air over water ([E18](docs/EXPERIMENTS.md)). Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
+That isn't a broken model. ERA5 is published on a 0.25° grid (squares about 25–28 km across; the model itself runs on a ~31 km grid), and Bahrain's main island is about 15 km wide. In ERA5's land-sea mask no cell over Bahrain is more than 20% land, including one that is really about half land ([E23](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md)), and ECMWF's model treats any grid box that is half land or less as water. To ERA5, Bahrain is open sea: the air over the airport behaves like air over water ([E18](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md)). Sea barely warms during the day, so the model misses most of the afternoon heat over land. By night the gap almost disappears.
 
 ## What BOWG does
 
@@ -28,7 +28,7 @@ That isn't a broken model. ERA5 is published on a 0.25° grid (squares about 25�
 | One flat offset | 2.23 °C |
 | **BOWG hour-of-day correction** | **1.35 °C** (1.24–1.56 by year) |
 
-Against the free Open-Meteo historical archive's default at OBBI (the ~9 km ECMWF IFS analysis), on the same hours of summers 2017–2025: Open-Meteo **1.75 °C**, BOWG **1.36 °C**. The finer model gets afternoons nearly right but runs ~1.8 °C too cold at night; BOWG corrects every hour ([E19](docs/EXPERIMENTS.md)). This isn't a like-for-like contest: Open-Meteo isn't tuned to this station and BOWG is. Applying BOWG's correction to the same 9 km model gives about the same error, 1.37 °C ([E20](docs/EXPERIMENTS.md)).
+Against the free Open-Meteo historical archive's default at OBBI (the ~9 km ECMWF IFS analysis), on the same hours of summers 2017–2025: Open-Meteo **1.75 °C**, BOWG **1.36 °C**. The finer model gets afternoons nearly right but runs ~1.8 °C too cold at night; BOWG corrects every hour ([E19](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md)). This isn't a like-for-like contest: Open-Meteo isn't tuned to this station and BOWG is. Applying BOWG's correction to the same 9 km model gives about the same error, 1.37 °C ([E20](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md)).
 
 ## Quickstart
 
@@ -57,14 +57,14 @@ Then open <http://127.0.0.1:8000/> for the landing page, <http://127.0.0.1:8000/
 }
 ```
 
-That afternoon was one of the hottest of the summer, and the corrected 39 °C is still well below the 44 °C observed. The stated error is typical, not worst-case. A climatological correction can't see that a given day will be unusually hot. ([E16](docs/EXPERIMENTS.md) covers how the model behaves on hot hours.)
+That afternoon was one of the hottest of the summer, and the corrected 39 °C is still well below the 44 °C observed. The stated error is typical, not worst-case. A climatological correction can't see that a given day will be unusually hot. ([E16](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md) covers how the model behaves on hot hours.)
 
 ## Check any airport: the `bowg` Python package
 
 BOWG's method works beyond Bahrain: at any airport with an open METAR record it measures how far ERA5 is off, by hour of day, and how much an hour-of-day correction fixes, scored on summers it never saw.
 
 ```bash
-pip install "bowg[cds] @ git+https://github.com/nawafalrumaihi/bowg"
+pip install "bowg[cds]"
 bowg check OKKK --years 2016 2025        # Kuwait International Airport
 ```
 
@@ -78,7 +78,7 @@ r["by_year"]                       # leave-one-year-out RMSE: raw, flat offset, 
 - ERA5 comes from ECMWF's time-series dataset: a decade for one point in under a minute. It needs a free [Climate Data Store](https://cds.climate.copernicus.eu) account (API key in `~/.cdsapirc`, and the [dataset's licence](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries) accepted). `source="arco"` reads Google's public copy instead: no account, but several GB and minutes per summer.
 - Thermometer readings come from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) archive. Credit the national weather service that runs each station.
 - June–August only, for now. Downloads are cached in `$BOWG_CACHE` (default `~/.cache/bowg`).
-- Pre-release (0.2.0.dev0): names may change before it's published to PyPI.
+- Version 0.x (alpha): function names may still change before 1.0; see the [changelog](https://github.com/nawafalrumaihi/bowg/blob/main/CHANGELOG.md).
 
 ## Honest limits
 
@@ -107,8 +107,8 @@ BOWG is the result: an open, documented account of where global data goes wrong 
 | `tests/` | Offline tests (no network), run in CI on every pull request |
 | `phase1/correction_obbi_hourofday.json` | The trained model: 24 hourly offsets + validation |
 | `phase0/` | Station fetch + ERA5 verification utilities |
-| [`docs/`](docs/) | The science and the decisions (below) |
-| [`CREDITS.md`](CREDITS.md) | Every data source, paper and tool BOWG relies on, with citations |
+| [`docs/`](https://github.com/nawafalrumaihi/bowg/tree/main/docs/) | The science and the decisions (below) |
+| [`CREDITS.md`](https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md) | Every data source, paper and tool BOWG relies on, with citations |
 
 To retrain from scratch (with a CDS account the ERA5 download takes ~25 s; without one, `python -m phase1._pull_training_era5` reads ARCO instead: ~60 GB to keep ~1 MB, about 45 min):
 
@@ -121,18 +121,18 @@ To retrain from scratch (with a CDS account the ERA5 download takes ~25 s; witho
 
 ## Contributing
 
-Questions about a result, bug reports, new ground-truth data and experiment proposals are all welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, tests and the experiment protocol, and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([`SECURITY.md`](SECURITY.md)). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
+Questions about a result, bug reports, new ground-truth data and experiment proposals are all welcome. See [`CONTRIBUTING.md`](https://github.com/nawafalrumaihi/bowg/blob/main/CONTRIBUTING.md) for setup, tests and the experiment protocol, and the [Code of Conduct](https://github.com/nawafalrumaihi/bowg/blob/main/CODE_OF_CONDUCT.md). Report security issues privately ([`SECURITY.md`](https://github.com/nawafalrumaihi/bowg/blob/main/SECURITY.md)). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Read more
 
-- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md): lab notebook, one entry per experiment, including the failures. **Start here.**
-- [`docs/BOWG-Phase0-Findings.md`](docs/BOWG-Phase0-Findings.md): the original story of how the gap was found (historical; parts are superseded by later experiments).
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): design decisions and why.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): where this is going.
-- [`docs/BOWG-Vision.md`](docs/BOWG-Vision.md): the original vision for the project.
-- [`docs/DATA-AVAILABILITY.md`](docs/DATA-AVAILABILITY.md): what open data exists for Bahrain, and how to contribute data.
-- [`docs/STUDYLIST.md`](docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
-- [`docs/RELATED-WORK.md`](docs/RELATED-WORK.md): published research and datasets on the same problem, and how BOWG relates to each.
+- [`docs/EXPERIMENTS.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/EXPERIMENTS.md): lab notebook, one entry per experiment, including the failures. **Start here.**
+- [`docs/BOWG-Phase0-Findings.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/BOWG-Phase0-Findings.md): the original story of how the gap was found (historical; parts are superseded by later experiments).
+- [`docs/DECISIONS.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/DECISIONS.md): design decisions and why.
+- [`docs/ROADMAP.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/ROADMAP.md): where this is going.
+- [`docs/BOWG-Vision.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/BOWG-Vision.md): the original vision for the project.
+- [`docs/DATA-AVAILABILITY.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/DATA-AVAILABILITY.md): what open data exists for Bahrain, and how to contribute data.
+- [`docs/STUDYLIST.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/STUDYLIST.md): the concepts behind it, with pointers for learning more.
+- [`docs/RELATED-WORK.md`](https://github.com/nawafalrumaihi/bowg/blob/main/docs/RELATED-WORK.md): published research and datasets on the same problem, and how BOWG relates to each.
 
 ## Roadmap
 
@@ -150,10 +150,10 @@ Questions about a result, bug reports, new ground-truth data and experiment prop
 - **Bahrain International Airport (OBBI) observations**, made by Bahrain's Meteorological Directorate, accessed through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University).
 - **Experiments** also use Open-Meteo (CC BY 4.0), ERA5-Land, the ECMWF IFS analysis, NASA/JPL MUR sea-surface temperature via NOAA CoastWatch ERDDAP, and Natural Earth.
 
-Full citations and required notices for every source and the software BOWG depends on are in [`CREDITS.md`](CREDITS.md).
+Full citations and required notices for every source and the software BOWG depends on are in [`CREDITS.md`](https://github.com/nawafalrumaihi/bowg/blob/main/CREDITS.md).
 
 ## License and citation
 
-- **Code:** [MIT](LICENSE).
-- **Documentation and BOWG-produced data** (e.g. the trained correction): [CC BY 4.0](LICENSE-DOCS.md). Reuse freely, with credit.
-- To cite BOWG, use GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff)).
+- **Code:** [MIT](https://github.com/nawafalrumaihi/bowg/blob/main/LICENSE).
+- **Documentation and BOWG-produced data** (e.g. the trained correction): [CC BY 4.0](https://github.com/nawafalrumaihi/bowg/blob/main/LICENSE-DOCS.md). Reuse freely, with credit.
+- To cite BOWG, use GitHub's "Cite this repository" button (from [`CITATION.cff`](https://github.com/nawafalrumaihi/bowg/blob/main/CITATION.cff)).

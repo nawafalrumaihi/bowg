@@ -14,5 +14,5 @@ with ``source="arco"``, from Google's public copy (no account, much slower).
 from bowg import correction, era5, stations
 from bowg.check import check_station, report
 
-__version__ = "0.2.0.dev0"
+__version__ = "0.2.0"
 __all__ = ["check_station", "report", "correction", "era5", "stations", "__version__"]
