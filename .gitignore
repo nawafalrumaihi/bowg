@@ -9,6 +9,9 @@ data/
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
 
 # Local training caches + logs (regenerable from the fetch scripts)
 phase1/cache/
@@ -23,3 +26,6 @@ graphify-out/
 # Personal / local-only notes (never published)
 private/
 CLAUDE.local.md
+
+# Claude Code local state (agent worktrees)
+.claude/

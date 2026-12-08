@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bowg"
+dynamic = ["version"]
+description = "Compare ERA5 reanalysis with airport thermometers, and correct it (BOWG: Bahrain Open Weather Gateway)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "BOWG contributors" }]
+keywords = ["ERA5", "reanalysis", "bias correction", "METAR", "Bahrain", "climate"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Development Status :: 3 - Alpha",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "xarray>=2024.6",
+    "zarr>=3.0",
+    "gcsfs>=2024.6",
+    "netCDF4>=1.7",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+cds = ["cdsapi>=0.7.2"]
+
+[project.scripts]
+bowg = "bowg.__main__:main"
+
+[project.urls]
+Homepage = "https://bowg.dev"
+Source = "https://github.com/nawafalrumaihi/bowg"
+
+[tool.setuptools]
+packages = ["bowg"]
+
+[tool.setuptools.dynamic]
+version = { attr = "bowg.__version__" }
