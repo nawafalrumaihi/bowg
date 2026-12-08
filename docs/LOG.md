@@ -11,7 +11,9 @@ Chronological session log. Newest at top. Append-only.
 - Predictions: maintainer's "interior too warm" and "Singapore ≈ Bahrain" wrong; Claude's "interior about right" right, Singapore close.
 - Researched ERA5 copies stored as time series (for 10-year panels without saturating the line). Best fit: ECMWF's own CDS time-series dataset via `cdsapi` (already in the stack; needs a free CDS account). Not adopted yet: needs a DECISIONS entry and a match check against the ARCO caches.
 
-**Next:** E28 (Maldives nights) write-up; decide the time-series source; full 10-summer run for the near-threshold stations (Kuwait, Dubai, Dhahran); a BOWG-style correction at each panel station.
+- **E28** Maldives nights: Gan +0.3 °C (no cold night), Hanimaadhoo −0.7, Malé −0.9. Mostly ERA5-side at the central/northern atolls and deeper on nights ERA5 rains; not the airport. Both predictions ("Gan the same") wrong. Investigated by a second agent; Claude re-ran and checked its numbers.
+
+**Next:** decide the time-series source; full 10-summer run for the near-threshold stations (Kuwait, Dubai, Dhahran); a BOWG-style correction at each panel station.
 
 ---
 

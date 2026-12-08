@@ -53,6 +53,7 @@ gitignored; scripts + this log are the durable record.
 | E25 | Malta (LMML): a 12%-land cell like OBBI's | Raw 3.19 °C, same as Bahrain; too cool by day, too warm by night |
 | E26 | GCC panel, 13 stations | Cells ERA5 runs as water: afternoon −3.6 °C; as land: −0.3 °C. Dhahran is 0.4998 land |
 | E27 | Singapore (WSSS) | Raw 1.86 °C; Bahrain's pattern, smaller swing |
+| E28 | The Maldives' cold nights | ERA5-side at the central/northern atolls, deeper on rainy nights; absent at Gan |
 
 ---
 
@@ -305,6 +306,11 @@ gitignored; scripts + this log are the durable record.
 ## E28 — The Maldives' cold nights            (2026-12-07)
 - **Question:** E24 found ERA5 ~1 °C too cold all night at VRMM (Malé). Is that ERA5's air over the Maldives sea, or the airport (runway, reclaimed land, the city next door)? Test: Gan (VRMG, ~550 km south, data from 2019) and Hanimaadhoo (VRMH, from 2024).
 - **Predictions (recorded before the result):** maintainer: Gan shows **the same ~1 °C cold night**, so it's ERA5's sea air. Claude: same, low confidence.
+- **Method:** `phase1/experiment_maldives_night.py`. Same pairing and QC as E24. Gan's June–August record before 2024 is almost empty in IEM (0–4 observations per summer, despite the station listing from 2019), so Gan and Hanimaadhoo use JJA 2024–2025 only, compared with VRMM over the same years. VRMM night bias by year 2016–2025. ERA5 sea surface temperature and total precipitation at each cell (same ARCO store); nights split by ERA5's own rain at the cell (dry < 0.1 mm, wet > 1 mm). Night = 21:00–05:00 local, midday = 11:00–14:00.
+- **Result (JJA 2024–2025, °C, bias = ERA5 − thermometer):** night bias VRMM −0.90, **Gan +0.30**, Hanimaadhoo −0.71; midday −3.19, −2.57, −2.55; raw RMSE 2.21, 1.86, 1.79. VRMM's night bias is steady over 2016–2025 (−0.80 to −1.24, trend +0.26 °C/decade, i.e. shrinking slightly). Night means vs ERA5 SST: the thermometer is **below** the sea at all three (VRMM −0.56, Hanimaadhoo −0.63, Gan −2.31); ERA5's 2 m air is 1.35–2.0 below its own SST everywhere. Nights on which ERA5 rains have a colder bias at all three stations (dry → wet: VRMM −0.64 → −1.26; Gan +0.86 → −0.32; Hanimaadhoo −0.15 → −0.95); on wet nights ERA5 cools ~1.1–1.5 °C, the thermometer ~0.3–0.5.
+- **Verdict:** maintainer's "Gan shows the same cold night" **wrong**, and Claude's "same" **wrong** too: Gan's nights are slightly warm-biased. It isn't only the airport, either: Hanimaadhoo, a small island with no city, has ~75% of VRMM's cold night, the bias is stable over a decade, and VRMM's night air is cooler than the sea (no site warm effect). Best reading: the cold night is mostly on ERA5's side, at the central and northern atolls, and deepens when ERA5 rains (ERA5's air cools more in its own rain than the real air does). Gan, at 0.7° S, doesn't share it; there the thermometer itself is cooler relative to the sea, and the data can't tell whether that is Gan's real climate, its siting, or ERA5's sea there being too warm. VRMM's extra ~0.2 °C over Hanimaadhoo could be a site effect, but is within the noise.
+- **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_maldives_night`
+- **Caveats:** two summers at Gan and Hanimaadhoo; one station per atoll; whole-degree METAR; "wet" is ERA5's rain, not observed rain; JJA only; ERA5's SST is a foundation temperature with no daily cycle, and Gan's 30.0 °C SST is unchecked against an independent product. The claim that ERA5's 1.4–2.0 °C air–sea gap is too large for a tropical ocean is general knowledge, not checked against a source.
 
 ## Planned (not yet run)
 

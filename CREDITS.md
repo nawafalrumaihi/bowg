@@ -30,7 +30,7 @@ New sources are added here in the same pull request that first uses them (see [`
 - Muscat, Oman (OOMS, E26): **Oman Meteorology**, Civil Aviation Authority.
 - Singapore Changi (WSSS, E27): **Meteorological Service Singapore**.
 - Doha Hamad, Qatar (OTHH, E14, E17, E18, E26): **Qatar Meteorology Department**, Civil Aviation Authority.
-- Velana, Maldives (VRMM, E24): **Maldives Meteorological Service**.
+- Maldives: Velana (VRMM, E24, E28), Gan (VRMG) and Hanimaadhoo (VRMH) (E28): **Maldives Meteorological Service**.
 - Luqa, Malta (LMML, E25): **Malta Meteorological Office**, Malta International Airport.
 
 **Open-Meteo** historical weather API (E01, E19–E21): Zippenfenig, P. (2024). Open-Meteo.com Weather API. Zenodo. <https://doi.org/10.5281/zenodo.7970649>. Data licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); weather data by [Open-Meteo.com](https://open-meteo.com/). The models compared through it:
