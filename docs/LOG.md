@@ -4,6 +4,19 @@ Chronological session log. Newest at top. Append-only.
 
 ---
 
+## 2026-12-07 — E26/E27: GCC panel and Singapore
+
+- **E26** (13 GCC + Bahrain stations, JJA 2023–2025): what decides ERA5's afternoon error is whether the model runs the station's cell as land or water (≤ 50% land = water). Water-treated cells: −3.6 °C in the afternoon; land-treated: −0.3 °C. Dhahran's cell is 0.4998 land (just under the line), which explains E14's Dhahran–Doha puzzle. Interior stations raw 1.0–1.5 °C. Exceptions near the line: Kuwait (0.52, still cool-biased) and Dubai (0.42, not). Muscat runs ~3 °C too warm. Corrects E25: the real day–night swing matters only where ERA5 runs the cell as water.
+- **E27** Singapore: raw 1.86 °C, Bahrain's pattern with a smaller real swing (3.3 °C).
+- Predictions: maintainer's "interior too warm" and "Singapore ≈ Bahrain" wrong; Claude's "interior about right" right, Singapore close.
+- Researched ERA5 copies stored as time series (for 10-year panels without saturating the line). Best fit: ECMWF's own CDS time-series dataset via `cdsapi` (already in the stack; needs a free CDS account). Not adopted yet: needs a DECISIONS entry and a match check against the ARCO caches.
+
+- **E28** Maldives nights: Gan +0.3 °C (no cold night), Hanimaadhoo −0.7, Malé −0.9. Mostly ERA5-side at the central/northern atolls and deeper on nights ERA5 rains; not the airport. Both predictions ("Gan the same") wrong. Investigated by a second agent; Claude re-ran and checked its numbers.
+
+**Next:** decide the time-series source; full 10-summer run for the near-threshold stations (Kuwait, Dubai, Dhahran); a BOWG-style correction at each panel station.
+
+---
+
 ## 2026-12-07 — E24/E25: the Maldives and Malta
 
 - First stations outside the Gulf. Maldives (VRMM, 0%-land cell): raw ERA5 RMSE 2.06 °C, −3 °C at midday. Malta (LMML, 12%-land cell, like OBBI's 11%): 3.19 °C, the same as Bahrain, too cool by day and too warm by night.

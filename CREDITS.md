@@ -24,9 +24,13 @@ New sources are added here in the same pull request that first uses them (see [`
 ## Data used in experiments only
 
 **Other airport observations** (METAR, accessed through the Iowa Environmental Mesonet as above), each made by the national weather service that runs the station:
-- Dhahran, Saudi Arabia (OEDR, E14, E17, E18): **National Center for Meteorology**, Saudi Arabia.
-- Doha Hamad, Qatar (OTHH, E14, E17, E18): **Qatar Meteorology Department**, Civil Aviation Authority.
-- Velana, Maldives (VRMM, E24): **Maldives Meteorological Service**.
+- Saudi Arabia: Dhahran (OEDR, E14, E17, E18, E26), Dammam King Fahd International (OEDF), Al-Ahsa (OEAH), Riyadh King Khalid International (OERK), Qassim (OEGS), Jeddah (OEJN) (E26): **National Center for Meteorology**, Saudi Arabia.
+- Kuwait International Airport (OKKK, E26): **Meteorological Department**, Directorate General of Civil Aviation, Kuwait.
+- United Arab Emirates: Abu Dhabi (OMAA), Dubai (OMDB), Al Ain (OMAL) (E26): **National Center of Meteorology**, UAE.
+- Muscat, Oman (OOMS, E26): **Oman Meteorology**, Civil Aviation Authority.
+- Singapore Changi (WSSS, E27): **Meteorological Service Singapore**.
+- Doha Hamad, Qatar (OTHH, E14, E17, E18, E26): **Qatar Meteorology Department**, Civil Aviation Authority.
+- Maldives: Velana (VRMM, E24, E28), Gan (VRMG) and Hanimaadhoo (VRMH) (E28): **Maldives Meteorological Service**.
 - Luqa, Malta (LMML, E25): **Malta Meteorological Office**, Malta International Airport.
 
 **Open-Meteo** historical weather API (E01, E19–E21): Zippenfenig, P. (2024). Open-Meteo.com Weather API. Zenodo. <https://doi.org/10.5281/zenodo.7970649>. Data licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); weather data by [Open-Meteo.com](https://open-meteo.com/). The models compared through it:
@@ -42,7 +46,7 @@ New sources are added here in the same pull request that first uses them (see [`
 - Cite: Runfola, D., et al. (2020). geoBoundaries: A global database of political administrative boundaries. *PLOS ONE*, 15(4), e0231866. <https://doi.org/10.1371/journal.pone.0231866>
 - Downloaded from <https://www.geoboundaries.org/> (gbOpen, BHR ADM0).
 
-**Natural Earth** land polygons, 1:10m (E22): public domain. Made with Natural Earth: <https://www.naturalearthdata.com/>
+**Natural Earth** land polygons, 1:10m (E22, E26): public domain. Made with Natural Earth: <https://www.naturalearthdata.com/>
 
 **NOAA Integrated Surface Database** (searched for other Bahrain stations): Smith, A., Lott, N., and Vose, R. (2011). The Integrated Surface Database: Recent Developments and Partnerships. *Bulletin of the American Meteorological Society*, 92, 704–708. <https://doi.org/10.1175/2011BAMS3015.1>
 
