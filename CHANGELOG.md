@@ -4,6 +4,9 @@ Notable changes to BOWG. The format follows [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Changed
+- Experiment point series can be pulled from ECMWF's ERA5 time-series dataset (`phase1/_pull_era5_timeseries.py`): same values as the ARCO path, a decade per point in ~25 s instead of ~25 min. Needs a free CDS account; the ARCO path remains.
+
 ### Research
 - E26: a 13-station GCC panel shows ERA5's afternoon cool bias appears where the model runs a station's cell as water (50% land or less), and mostly disappears where it runs it as land; `phase1/experiment_gcc_panel.py`.
 - E27: Singapore (Changi) shows Bahrain's pattern, smaller (raw 1.86 °C).
