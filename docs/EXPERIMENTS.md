@@ -54,6 +54,7 @@ gitignored; scripts + this log are the durable record.
 | E26 | GCC panel, 13 stations | Cells ERA5 runs as water: afternoon −3.6 °C; as land: −0.3 °C. Dhahran is 0.4998 land |
 | E27 | Singapore (WSSS) | Raw 1.86 °C; Bahrain's pattern, smaller swing |
 | E28 | The Maldives' cold nights | ERA5-side at the central/northern atolls, deeper on rainy nights; absent at Gan |
+| E29 | The 50%-land line over 10 summers | Kuwait and Dubai break the rule every year: the 0.25° mask misleads near 0.5 |
 
 ---
 
@@ -315,6 +316,19 @@ gitignored; scripts + this log are the durable record.
 ## E29 — The 50%-land line over 10 summers (Dhahran, Kuwait, Doha, Dubai)            (2026-12-08)
 - **Question:** E26's 3-summer screen found two exceptions to the land/water rule near ECMWF's 50% threshold: Kuwait (OKKK, 0.524, treated as land, yet −4.6 °C in the afternoon) and Dubai (OMDB, 0.420, treated as water, yet no afternoon cool bias). With JJA 2016–2025, do they stay exceptions (pointing to the 0.25° mask misdescribing what the model ran), or fall in line (3-summer noise)? Dhahran (0.4998) and Doha (0.570) are the rule-following references.
 - **Predictions (recorded before the result):** maintainer: **both stay exceptions**. Claude: both stay exceptions.
+- **Method:** `phase1/experiment_threshold_10y.py` (reuses E26's loader and QC). ERA5 for Kuwait and Dubai 2016–2022 pulled through the CDS time-series route (DECISIONS 2026-12-08); other years from earlier caches. Afternoon bias per year; each station's own hour-of-day correction, leave-one-year-out.
+- **Result (JJA 2016–2025, °C):**
+
+  | Station | ERA5 land | Model sees | Raw RMSE | Afternoon bias (range over 10 years) | Night bias | Real / ERA5 day–night range | Own correction RMSE |
+  |---|---|---|---|---|---|---|---|
+  | OEDR Dhahran | 0.4998 | water | 3.33 | −5.0 (−4.4 to −6.1) | +1.1 | 12.4 / 5.8 | 1.33 |
+  | OKKK Kuwait | 0.524 | land | 3.51 | −4.6 (−4.4 to −4.9) | −0.9 | 13.3 / 8.6 | 1.65 |
+  | OTHH Doha | 0.570 | land | 1.70 | +0.7 (+0.3 to +1.1) | −1.0 | 7.0 / 8.9 | 1.36 |
+  | OMDB Dubai | 0.420 | water | 2.07 | −1.3 (−1.1 to −1.6) | −2.0 | 7.4 / 7.6 | 1.26 |
+
+- **Verdict:** both predictions **right**: the two exceptions hold in every one of 10 summers, so they are not noise. Kuwait behaves like a water cell (cool afternoons, ERA5's day–night range 5 °C short of reality) though its 0.25° land share is 0.524; Dubai behaves like a land cell (ERA5's day–night range matches reality; a flat, all-day cool offset of ~1.3–2 °C, not an afternoon dip) though its share is 0.420. So near 0.5, the 0.25° mask doesn't reliably say how the model ran the cell. Most likely explanation (**inferred, not checked**): the 0.25° mask is interpolated from ERA5's native ~31 km grid, where the 0.5 threshold is applied, and the native point nearest each station falls on the other side of the line. The land/water rule from E26 stands for cells clearly on one side. BOWG's hour-of-day correction works at all four (1.26–1.65 °C).
+- **Reproduce:** pull inputs (see the script's docstring), then `.venv/bin/python -m phase1.experiment_threshold_10y`
+- **Caveats:** one station per city; the native-grid explanation needs ERA5's land-sea mask on its native reduced Gaussian grid, which hasn't been read yet. Dubai's all-day offset may also include siting (a large, built-up airport).
 
 ## Planned (not yet run)
 
